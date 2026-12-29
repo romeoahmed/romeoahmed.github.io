@@ -33,6 +33,8 @@ The [search dialog](../src/components/Search.astro) loads Pagefind on first use.
 
 ## Checks and deployment
 
-`pnpm check` forces a content sync so schema and Markdown changes reach unchanged files. TypeScript uses the [Astro mapper](../tsconfig.astro.json) to check templates alongside [app code](../src/tsconfig.json). Only this step enables `--runExternalCode`. The [root project](../tsconfig.json) checks configuration and tests.
+`pnpm check` forces a content sync so schema and Markdown changes reach unchanged files. TypeScript 7 uses the [Astro mapper](../tsconfig.astro.json) to check templates alongside [app code](../src/tsconfig.json). Only this step enables `--runExternalCode`. The [root project](../tsconfig.json) checks configuration and tests.
+
+`pnpm lint` runs Oxlint on standalone scripts, ESLint on Astro components and their inline scripts, and Stylelint on CSS. The [package aliases](../package.json) keep `tsc` on TypeScript 7 while providing the TypeScript 6 API that typescript-eslint needs.
 
 The [Pages workflow](../.github/workflows/deploy.yml) runs [`pnpm verify`](../README.md#check-a-change) on pull requests and pushes to `main`. A successful push or manual run on `main` deploys that same build.

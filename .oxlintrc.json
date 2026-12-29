@@ -1,5 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": ["**/*.astro"],
   "options": { "typeAware": true, "denyWarnings": true },
   "rules": {
     "typescript/no-explicit-any": "error",
@@ -13,7 +14,7 @@
   },
   "overrides": [
     {
-      "files": ["src/content/**/*.{ts,astro}"],
+      "files": ["src/content/**/*.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
