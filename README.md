@@ -28,7 +28,7 @@ pnpm exec playwright install --with-deps --no-shell chromium
 pnpm verify
 ```
 
-`pnpm verify` checks formatting, types and lint rules, builds the site and runs both test projects. GitHub Pages publishes that build after a successful run on `main`.
+`pnpm verify` checks formatting, builds the site and runs type checks, linters and both test projects. On `main`, GitHub Pages publishes the verified build.
 
 Run `pnpm test --project=publishing` to check URLs, translations and note links without building the site or installing a browser. After a build, `pnpm test --project=browser` checks reading and search in Chromium.
 

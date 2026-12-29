@@ -1,5 +1,4 @@
 ---
-import type { InferGetStaticPropsType } from "astro";
 import { render } from "astro:content";
 import License from "../../components/License.astro";
 import Prose from "../../components/Prose.astro";
@@ -11,8 +10,8 @@ import { noteUrl } from "../../publishing/entries";
 import "../../styles/notes.css";
 
 export const getStaticPaths = localePaths;
-type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-const { locale } = Astro.props;
+
+const { locale } = Astro.params;
 const t = messages[locale];
 const other = localeInfo[locale].other;
 const all = await getNotes();

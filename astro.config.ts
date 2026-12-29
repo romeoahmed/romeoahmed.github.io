@@ -4,7 +4,7 @@ import sitemap from "@astrojs/sitemap";
 import { defineConfig, fontProviders } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import pagefind from "astro-pagefind";
-import { geistMono, inter } from "./src/publishing/fonts.ts";
+import { inter } from "./src/publishing/fonts.ts";
 import { documentAnchors } from "./src/publishing/markdown/anchors.ts";
 import { codeOptions } from "./src/publishing/markdown/code.ts";
 import { diagramsPlugin } from "./src/publishing/markdown/diagrams.ts";
@@ -40,13 +40,6 @@ export default defineConfig({
       options: { variants: [{ src: [inter] }] },
       // Astro's adjusted Arial wraps the cover name onto four lines while Inter loads.
       optimizedFallbacks: false,
-    },
-    {
-      name: "Geist Mono",
-      cssVariable: "--font-mono",
-      provider: fontProviders.local(),
-      options: { variants: [{ src: [geistMono] }] },
-      fallbacks: ["monospace"],
     },
   ],
   markdown: {

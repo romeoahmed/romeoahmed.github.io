@@ -1,5 +1,4 @@
 ---
-import type { InferGetStaticPropsType } from "astro";
 import { ArrowRight, ArrowUpRight } from "@lucide/astro";
 import Cover from "../../components/artwork/Cover.astro";
 import PostList from "../../components/PostList.astro";
@@ -13,8 +12,8 @@ import { site } from "../../site";
 import "../../styles/home.css";
 
 export const getStaticPaths = localePaths;
-type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-const { locale } = Astro.props;
+
+const { locale } = Astro.params;
 const t = messages[locale];
 const [posts, notes] = await Promise.all([getPosts(locale), getNotes(locale)]);
 const [latest, ...earlier] = posts;
@@ -24,7 +23,7 @@ const topics = tags.filter((tag) => posts.some((post) => post.data.tags.includes
 <Page locale={locale} title={t.writing} alternates={editions()}>
   {latest ? (
     <a id="writing" class="feature" href={postUrl(latest)}>
-      <div class="feature-copy">
+      <div>
         <div class="caption">
           <span>{t.latest}</span>
           <time datetime={latest.data.publishedAt.toISOString()}>
@@ -45,7 +44,7 @@ const topics = tags.filter((tag) => posts.some((post) => post.data.tags.includes
     </a>
   ) : (
     <section id="writing" class="feature">
-      <div class="feature-copy">
+      <div>
         <h1 lang="en">{site.author}</h1>
         <p>{t.empty}</p>
       </div>

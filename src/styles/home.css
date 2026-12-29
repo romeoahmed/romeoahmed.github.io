@@ -36,6 +36,7 @@
 
     p {
       max-inline-size: 34ch;
+      text-wrap: balance;
       font: 400 clamp(1.3rem, 0.9rem + 0.95vw, 1.875rem)/1.36 var(--reading);
       margin-block: clamp(1.5rem, 2vw, 2rem) 1rem;
       letter-spacing: -0.015em;
@@ -44,7 +45,6 @@
     p:where(:lang(zh-Hans)) {
       font-size: clamp(1.1rem, 0.96rem + 0.35vw, 1.375rem);
       max-inline-size: 20ic;
-      text-wrap: balance;
       letter-spacing: 0;
       line-height: 1.72;
     }

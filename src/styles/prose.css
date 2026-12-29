@@ -89,7 +89,7 @@
     code,
     kbd,
     samp {
-      font-family: var(--font-mono);
+      font-family: ui-monospace, monospace;
       font-variant-ligatures: none;
       text-autospace: no-autospace;
     }
@@ -148,6 +148,7 @@
     th,
     td {
       text-align: start;
+      text-wrap: balance;
       vertical-align: baseline;
       padding: 0.85rem 1rem;
       border-block-end: 1px solid var(--color-rule);
@@ -176,6 +177,7 @@
 
     figcaption {
       margin-block-start: 0.85rem;
+      text-wrap: balance;
     }
 
     figcaption p {
@@ -213,7 +215,6 @@
       border-block: 1px solid var(--color-rule);
 
       figcaption {
-        text-wrap: balance;
         text-align: center;
       }
 
@@ -222,6 +223,25 @@
         max-inline-size: 100%;
         block-size: auto;
         font-family: var(--font-display);
+      }
+    }
+
+    @container page (width < 40rem) {
+      :scope {
+        font-size: 1.1875rem;
+      }
+
+      :scope:lang(zh-Hans) {
+        font-size: 1.0625rem;
+      }
+
+      th,
+      td {
+        font-size: 0.875rem;
+        line-height: 1.5;
+        min-inline-size: 5rem;
+        padding: 0.75rem 0.35rem;
+        hyphens: auto;
       }
     }
   }
@@ -263,24 +283,6 @@
       .copy button::after {
         background-color: ButtonText;
       }
-    }
-  }
-
-  @container page (width < 40rem) {
-    .prose {
-      font-size: 1.1875rem;
-    }
-
-    .prose :is(th, td) {
-      font-size: 0.875rem;
-      line-height: 1.5;
-      min-inline-size: 5rem;
-      padding: 0.75rem 0.35rem;
-      hyphens: auto;
-    }
-
-    .prose:lang(zh-Hans) {
-      font-size: 1.0625rem;
     }
   }
 }

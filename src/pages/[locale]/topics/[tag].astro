@@ -1,5 +1,4 @@
 ---
-import type { InferGetStaticPropsType } from "astro";
 import { ArrowLeft } from "@lucide/astro";
 import PostList from "../../../components/PostList.astro";
 import { messages } from "../../../i18n/messages";
@@ -20,12 +19,13 @@ export async function getStaticPaths() {
     }));
     return Array.from(editions, ([locale, posts]) => ({
       params: { locale, tag },
-      props: { locale, tag, posts, alternates },
+      props: { posts, alternates },
     }));
   });
 }
-type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-const { locale, tag, posts, alternates } = Astro.props;
+
+const { locale, tag } = Astro.params;
+const { posts, alternates } = Astro.props;
 const t = messages[locale];
 const title = t.tags[tag];
 ---

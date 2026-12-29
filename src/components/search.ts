@@ -8,8 +8,7 @@ const error = dialog.querySelector<HTMLElement>('[role="alert"]')!;
 
 function unavailable() {
   error.hidden = false;
-  input.hidden = true;
-  if (dialog.open) dialog.querySelector<HTMLButtonElement>("button[command=close]")?.focus();
+  dialog.querySelector<HTMLButtonElement>("button[command=close]")!.focus();
 }
 
 async function loadSearch() {
@@ -25,7 +24,7 @@ async function loadSearch() {
   await instance.triggerLoad();
   if (!error.hidden) return;
   input.hidden = false;
-  if (dialog.open) input.focus();
+  input.focus();
 }
 
 input.addEventListener(

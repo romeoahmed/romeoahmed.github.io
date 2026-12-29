@@ -5,14 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build --force",
     "preview": "astro preview",
-    "check": "astro sync --force && tsc -p tsconfig.astro.json --runExternalCode && tsc",
+    "check": "astro sync --force && pnpm check:types",
+    "check:types": "tsc -p tsconfig.astro.json --runExternalCode && tsc",
     "lint": "oxlint && eslint \"src/**/*.astro\" --max-warnings 0 && stylelint \"src/**/*.css\" --max-warnings 0",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "test": "playwright test",
-    "verify": "pnpm fmt:check && pnpm check && pnpm lint && pnpm build && pnpm test"
+    "verify": "pnpm fmt:check && pnpm build && pnpm check:types && pnpm lint && pnpm test"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.5.1",
@@ -20,7 +21,6 @@
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@expressive-code/plugin-line-numbers": "^0.44.4",
-    "@fontsource-variable/geist-mono": "^6.0.1",
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource-variable/noto-sans-sc": "^6.0.0",
     "@lucide/astro": "^1.96.0",

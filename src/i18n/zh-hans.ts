@@ -59,7 +59,6 @@ export const searchMessages = {
   zero_results: "没有找到与「[SEARCH_TERM]」相关的内容",
   one_result: count,
   many_results: count,
-  error_search: zh.searchError,
 };
 
 export default zh;

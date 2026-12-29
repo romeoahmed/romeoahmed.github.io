@@ -11,16 +11,20 @@ test.describe("without JavaScript", () => {
     await expect(page).toHaveURL("/zh-hans/posts/motion-and-stillness/");
     const article = page.getByRole("article");
     await expect(article.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(article.locator("[rel=author]")).toHaveText("Romeo Ahmed");
-    const diagram = article.getByRole("img", { name: /\S/ });
+    const author = article.getByRole("link", { name: "Romeo Ahmed" });
+    await expect(author).toBeVisible();
+    await expect(author).toHaveAttribute("rel", "author");
+    const figure = article.getByRole("figure").filter({ has: page.getByRole("img") });
+    const diagram = figure.getByRole("img", { name: /\S/ });
     await expect(diagram).toBeVisible();
     await expect(diagram).toHaveAccessibleDescription(/\S/);
+    await expect(figure.locator("figcaption")).toBeVisible();
     await expect(article.locator("figcaption").filter({ hasText: "87.5%" })).toBeVisible();
     await expect(article.getByRole("slider")).toHaveCount(0);
     // Reader modes need the line breaks even when they discard the syntax highlighting.
     await expect(article.locator("pre code")).toHaveText(/\n[ \t]+\S/);
     await article.getByRole("link", { name: "上式" }).click();
-    await expect(article.locator("math :target")).toBeInViewport();
+    await expect(article.locator("#ease:target")).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );

@@ -1,5 +1,5 @@
 import { satteriHeadingIdsPlugin } from "@astrojs/markdown-satteri";
-import { defineHastPlugin, type HastNode, type PluginFactoryContext } from "satteri";
+import { defineHastPlugin, type HastPluginList, type PluginFactoryContext } from "satteri";
 import { documentLocale } from "../../i18n/locales";
 import { messages } from "../../i18n/messages";
 
@@ -37,33 +37,39 @@ export function documentAnchors({ data, fileURL }: PluginFactoryContext) {
       },
     },
   });
-  return prefix ? [footnotes, satteriHeadingIdsPlugin(), noteAnchors(prefix)] : footnotes;
+  return prefix ? [footnotes, ...noteAnchors(prefix)] : footnotes;
 }
 
-/** Notes share a document. Keep headings, footnotes and their links local to each entry. */
-function noteAnchors(prefix: string) {
+// A note can link to a heading further down, so collect all targets before rewriting links.
+function noteAnchors(prefix: string): HastPluginList {
   const targets = new Set<string>();
-  const links = new Map<Readonly<HastNode>, string>();
-
-  return defineHastPlugin({
-    name: "note-anchors",
-    element: {
-      filter: ["a", "li", "h1", "h2", "h3", "h4", "h5", "h6"],
-      visit(node, context) {
-        const { id, href } = node.properties;
-        if (typeof id === "string") {
+  return [
+    satteriHeadingIdsPlugin(),
+    {
+      name: "note-ids",
+      element: {
+        filter: ["a", "li", "h1", "h2", "h3", "h4", "h5", "h6"],
+        visit(node, context) {
+          const { id } = node.properties;
+          if (typeof id !== "string") return;
           targets.add(id);
           context.setProperty(node, "id", prefix + id);
-        }
-        if (typeof href === "string" && href.startsWith("#")) links.set(node, href.slice(1));
+        },
       },
     },
-    after(_, context) {
-      for (const [link, hash] of links) {
-        if (targets.has(hash) || targets.has(decodeURIComponent(hash))) {
-          context.setProperty(link, "href", `#${prefix}${hash}`);
-        }
-      }
+    {
+      name: "note-links",
+      element: {
+        filter: ["a"],
+        visit(node, context) {
+          const { href } = node.properties;
+          if (typeof href !== "string" || !href.startsWith("#")) return;
+          const hash = href.slice(1);
+          if (targets.has(hash) || targets.has(decodeURIComponent(hash))) {
+            context.setProperty(node, "href", `#${prefix}${hash}`);
+          }
+        },
+      },
     },
-  });
+  ];
 }

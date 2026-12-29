@@ -1,6 +1,5 @@
 @layer components {
   .cover {
-    display: block;
     inline-size: 100%;
     color: var(--vermilion);
     overflow: clip;
@@ -22,17 +21,18 @@
       animation-duration: 1.1s;
     }
 
-    .feature:is(:hover, :focus-visible) .disc,
-    .front:has(.edition-link:is(:hover, :focus-visible)) .disc {
-      rotate: 5deg;
+    .feature:is(:hover, :focus-visible),
+    .front:has(.edition-link:hover, .edition-link:focus-visible) {
+      .disc {
+        rotate: 5deg;
+      }
+
+      .cover path {
+        transform: translate(15px, -5px) scaleY(0.95);
+      }
     }
 
-    .feature:is(:hover, :focus-visible) .cover path,
-    .front:has(.edition-link:is(:hover, :focus-visible)) .cover path {
-      transform: translate(15px, -5px) scaleY(0.95);
-    }
-
-    .front:has(.edition-link:last-child:is(:hover, :focus-visible)) .disc {
+    .front:has(.edition-link:last-child:hover, .edition-link:last-child:focus-visible) .disc {
       rotate: -6deg;
     }
 

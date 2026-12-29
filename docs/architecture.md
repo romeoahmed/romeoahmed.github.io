@@ -21,7 +21,7 @@ For a new topic, define the ID in the schema and translate its label in [English
 - [Note anchors](../src/publishing/markdown/anchors.ts) use [collection metadata](https://astro.build/blog/astro-750/#experimental-collection-metadata) to identify notes. The plugin prefixes heading and footnote IDs with `{slug}--` and rewrites local links so notes can share a page.
 - [Diagrams](../src/publishing/markdown/diagrams.ts) render as inline SVG. Each diagram uses the entry slug and a sequence number to keep marker and accessibility IDs unique.
 - The [math plugin](../src/publishing/markdown/math.ts) converts TeX to MathML. Only pages with formulas load the math stylesheet.
-- [Share images](../src/publishing/social-image.ts) use the same [Inter file](../src/publishing/fonts.ts) as the site. Takumi loads Noto Sans SC subsets only during the build. When updating Inter or Geist Mono, check the [font notices](../public/third-party-notices.txt) against the packages and font files.
+- [Share images](../src/publishing/social-image.ts) use the same [Inter file](../src/publishing/fonts.ts) as the site. Takumi loads Noto Sans SC subsets only during the build. When updating Inter, check the [font notices](../public/third-party-notices.txt) against the package and font file.
 
 ## In the browser
 
@@ -33,7 +33,9 @@ The [search dialog](../src/components/Search.astro) loads Pagefind on first use.
 
 ## Checks and deployment
 
-`pnpm check` forces a content sync so schema and Markdown changes reach unchanged files. TypeScript 7 uses the [Astro mapper](../tsconfig.astro.json) to check templates alongside [app code](../src/tsconfig.json). Only this step enables `--runExternalCode`. The [root project](../tsconfig.json) checks configuration and tests.
+`pnpm build` and `pnpm check` force a content sync. Otherwise, Astro can reuse cached entries after a change to the schema or a Markdown plugin. `pnpm verify` uses the types generated during the build.
+
+TypeScript 7 uses the [Astro mapper](../tsconfig.astro.json) to check templates alongside [app code](../src/tsconfig.json). Only this step enables `--runExternalCode`. The [root project](../tsconfig.json) checks configuration and tests.
 
 `pnpm lint` runs Oxlint on standalone scripts, ESLint on Astro components and their inline scripts, and Stylelint on CSS. The [package aliases](../package.json) keep `tsc` on TypeScript 7 while providing the TypeScript 6 API that typescript-eslint needs.
 

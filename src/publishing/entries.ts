@@ -41,7 +41,9 @@ export function articleLinks(post: Post, posts: readonly Post[]) {
   const related = edition.filter(
     (other) => other.id !== post.id && other.data.tags.some((tag) => post.data.tags.includes(tag)),
   );
+  if (related.length) return { translation, more: related.slice(0, 2) };
+
   const index = edition.findIndex((other) => other.id === post.id);
   const adjacent = edition[index + 1] ?? edition[index - 1];
-  return { translation, more: related.length ? related.slice(0, 2) : adjacent ? [adjacent] : [] };
+  return { translation, more: adjacent ? [adjacent] : [] };
 }

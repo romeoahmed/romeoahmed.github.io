@@ -1,5 +1,5 @@
 import rss from "@astrojs/rss";
-import type { APIRoute, InferGetStaticPropsType } from "astro";
+import type { APIRoute, InferGetStaticParamsType } from "astro";
 import { localePaths, localeInfo } from "../../i18n/locales";
 import { messages } from "../../i18n/messages";
 import { getPosts, getNotes } from "../../publishing/collections";
@@ -7,9 +7,9 @@ import { newestFirst, noteUrl, postUrl } from "../../publishing/entries";
 import { site } from "../../site";
 
 export const getStaticPaths = localePaths;
-type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+type Params = InferGetStaticParamsType<typeof getStaticPaths>;
 
-export const GET: APIRoute<Props> = async ({ props: { locale }, url }) => {
+export const GET: APIRoute<{}, Params> = async ({ params: { locale }, url }) => {
   const [posts, notes] = await Promise.all([getPosts(locale), getNotes(locale)]);
   const t = messages[locale];
   return rss({

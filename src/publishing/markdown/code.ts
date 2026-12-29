@@ -35,7 +35,6 @@ export const codeOptions = defineEcConfig({
   styleOverrides: {
     borderRadius: "3px",
     borderColor: "var(--color-rule)",
-    codeFontFamily: "var(--font-mono)",
     codeFontSize: "0.875rem",
     uiFontFamily: "var(--font-display)",
     uiPaddingBlock: "0.75rem",

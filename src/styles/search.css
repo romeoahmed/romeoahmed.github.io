@@ -14,13 +14,12 @@
     overscroll-behavior: contain;
     scroll-padding-block: 4.75rem 0.5rem;
     border-inline-start: 0.22rem solid var(--vermilion);
+    font-weight: 400;
+    font-size: 1rem;
 
     &::backdrop {
       background: rgb(0 0 0 / 55%);
     }
-
-    font-weight: 400;
-    font-size: 1rem;
 
     .search-bar [role="alert"] {
       text-wrap: balance;
@@ -31,7 +30,6 @@
     }
 
     [data-pf-suppressed],
-    .pf-error,
     pagefind-input:not([hidden]) + [role="status"] {
       display: none;
     }
@@ -88,12 +86,14 @@
       display: none;
     }
 
-    input:focus-visible {
-      outline: none;
-    }
+    @media (forced-colors: none) {
+      input:focus-visible {
+        outline: none;
+      }
 
-    .search-bar:focus-within {
-      box-shadow: inset 0 -1.5px var(--color-accent);
+      .search-bar:focus-within {
+        box-shadow: inset 0 -1.5px var(--color-accent);
+      }
     }
 
     button {

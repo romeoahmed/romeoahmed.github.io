@@ -2,7 +2,6 @@ import { readFile } from "node:fs/promises";
 import { measure, type Node, type RenderOptions, type TextNode } from "takumi-js";
 import { ImageResponse } from "takumi-js/response";
 import { north, south } from "../components/artwork/geometry";
-import { site } from "../site";
 import { inter } from "./fonts";
 
 const interFont = new URL(import.meta.resolve(inter));
@@ -25,7 +24,13 @@ const artwork = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-270 -270 540 
 </svg>`;
 const cover = `data:image/svg+xml;base64,${Buffer.from(artwork).toString("base64")}`;
 
-export async function socialImage(title: string, label: string) {
+interface Card {
+  label: string;
+  title: string;
+  footer: string;
+}
+
+export async function socialImage({ label, title, footer }: Card) {
   const headline = {
     type: "text",
     text: title,
@@ -64,7 +69,7 @@ export async function socialImage(title: string, label: string) {
     children: [
       { type: "text", text: label },
       headline,
-      { type: "text", text: title === site.author ? site.motto : site.author },
+      { type: "text", text: footer },
       {
         type: "image",
         src: cover,

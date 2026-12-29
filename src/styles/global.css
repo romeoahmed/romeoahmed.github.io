@@ -83,7 +83,6 @@
     color: var(--color-text);
     accent-color: var(--color-accent);
     font: 100%/1.5 var(--font-display);
-    font-optical-sizing: auto;
     text-size-adjust: 100%;
     scroll-padding-block-start: 1.5rem;
   }
@@ -125,13 +124,15 @@
     text-wrap: pretty;
   }
 
-  :is(a, button):hover {
-    color: var(--color-accent);
+  @media (hover: hover) {
+    :is(a, button) {
+      &:hover {
+        color: var(--color-accent);
+      }
 
-    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-      transition:
-        color 180ms,
-        background-color 180ms;
+      @media (prefers-reduced-motion: no-preference) {
+        transition: color 180ms;
+      }
     }
   }
 
@@ -157,8 +158,6 @@
 
 @layer components {
   .appearance > button {
-    anchor-name: --appearance;
-    position: relative;
     display: grid;
     place-items: center;
     inline-size: var(--tool-size, 2.75rem);
@@ -190,7 +189,6 @@
     inset: 4.5rem var(--edge) auto auto;
 
     @supports (position-area: bottom) {
-      position-anchor: --appearance;
       position-area: bottom span-left;
       inset: auto;
       justify-self: end;
@@ -226,6 +224,10 @@
 
 @layer utilities {
   @media print {
+    :root {
+      color-scheme: light;
+    }
+
     body {
       display: block;
     }

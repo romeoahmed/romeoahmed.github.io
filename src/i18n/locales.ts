@@ -19,17 +19,11 @@ export function documentLocale(url: URL | undefined): Locale {
   return isLocale(folder) ? folder : "en";
 }
 
-export const localePaths = () =>
-  locales.map((locale) => ({ params: { locale }, props: { locale } }));
+export const localePaths = () => locales.map((locale) => ({ params: { locale } }));
 
 export const editions = (path = "") =>
   locales.map((locale) => ({ locale, url: `/${locale}/${path}` }));
 
 // An authored calendar date should read the same in every time zone.
 export const dateLabel = (date: Date, locale: Locale) =>
-  new Intl.DateTimeFormat(localeInfo[locale].tag, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(date);
+  date.toLocaleDateString(localeInfo[locale].tag, { dateStyle: "medium", timeZone: "UTC" });

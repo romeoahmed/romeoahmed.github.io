@@ -7,27 +7,29 @@ import { site } from "../../site";
 
 export async function getStaticPaths() {
   const posts = await getPosts();
+  const cover = { title: site.author, footer: site.motto };
   return [
     {
       params: { path: "cover" },
       props: {
-        title: site.author,
+        ...cover,
         label: locales.map((locale) => localeInfo[locale].label).join(" / "),
       },
     },
     ...locales.map((locale) => ({
       params: { path: locale },
-      props: { title: site.author, label: localeInfo[locale].label },
+      props: { ...cover, label: localeInfo[locale].label },
     })),
     ...posts.map(({ data, locale }) => ({
       params: { path: `${locale}/posts/${data.slug}` },
       props: {
         title: data.title,
         label: data.sample ? messages[locale].sample : messages[locale].writing,
+        footer: site.author,
       },
     })),
   ];
 }
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-export const GET: APIRoute<Props> = ({ props }) => socialImage(props.title, props.label);
+export const GET: APIRoute<Props> = ({ props }) => socialImage(props);

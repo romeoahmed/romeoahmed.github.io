@@ -1,5 +1,4 @@
 ---
-import type { InferGetStaticPropsType } from "astro";
 import { ArrowUpRight } from "@lucide/astro";
 import Cover from "../../components/artwork/Cover.astro";
 import { editions, localePaths } from "../../i18n/locales";
@@ -9,8 +8,8 @@ import { site } from "../../site";
 import "../../styles/about.css";
 
 export const getStaticPaths = localePaths;
-type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-const { locale } = Astro.props;
+
+const { locale } = Astro.params;
 const t = messages[locale];
 ---
 
