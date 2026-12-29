@@ -1,77 +1,53 @@
-import { gsap } from "gsap";
+const duration = 720;
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-/**
- * Shares one timeline between playback and manual inspection.
- *
- * @returns Reverts animation styles and disables the controls.
- */
-export function mountEasingExperiment(host: HTMLElement) {
-  const input = host.querySelector("input");
-  const output = host.querySelector("output");
-  const play = host.querySelector("button");
-  if (!input || !output || !play) return () => {};
-  const controller = new AbortController();
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const eased = gsap.parseEase("power2.out");
-  const context = gsap.context(() => {
-    const timeline = gsap.timeline({
-      paused: true,
-      defaults: { duration: 0.72 },
-      onUpdate: () => {
-        const progress = timeline.progress();
-        input.value = String(progress * 100);
-        output.value = eased(progress).toFixed(3);
-      },
-    });
-    timeline
-      .fromTo(
-        "[data-linear]",
-        { x: 0, xPercent: 0 },
-        { xPercent: 100, ease: "none" },
-        0,
-      )
-      .fromTo(
-        "[data-eased]",
-        { x: 0, xPercent: 0 },
-        { xPercent: 100, ease: "power2.out" },
-        0,
-      )
-      .progress(input.valueAsNumber / 100);
-    const preference = () => {
-      play.hidden = reduced.matches;
-      if (reduced.matches) timeline.pause();
-    };
-    input.addEventListener(
-      "input",
-      () => {
-        timeline.pause().progress(input.valueAsNumber / 100);
-      },
-      { signal: controller.signal },
-    );
-    play.addEventListener(
-      "click",
-      () => {
-        if (!reduced.matches) timeline.restart();
-      },
-      { signal: controller.signal },
-    );
-    document.addEventListener(
-      "visibilitychange",
-      () => {
-        if (document.hidden) timeline.pause();
-      },
-      { signal: controller.signal },
-    );
-    reduced.addEventListener("change", preference, {
-      signal: controller.signal,
-    });
-    preference();
-    input.disabled = false;
-  }, host);
-  return () => {
-    controller.abort();
-    context.revert();
-    input.disabled = true;
-    play.hidden = true;
-  };
+for (const experiment of document.querySelectorAll<HTMLElement>(".easing-experiment")) {
+  const controls = experiment.querySelector("form")!;
+  const input = controls.querySelector("input")!;
+  const play = controls.querySelector("button")!;
+  const time = controls.querySelector("[data-time]")!;
+  const label = controls.querySelector("[data-label]")!.textContent;
+  const distance = controls.querySelector("[data-distance]")!;
+  let frame = 0;
+
+  function draw(t: number) {
+    const eased = easeOut(t) * 100;
+    experiment.style.setProperty("--time", `${t * 100}%`);
+    experiment.style.setProperty("--distance", `${eased}%`);
+    time.textContent = `${Math.round(t * 100)}%`;
+    distance.textContent = `${Number(eased.toFixed(1))}%`;
+    input.ariaValueText = `${time.textContent}, ${label} ${distance.textContent}`;
+  }
+
+  const stop = () => cancelAnimationFrame(frame);
+
+  function updateMotion() {
+    play.hidden = reduced.matches;
+    if (reduced.matches) stop();
+  }
+
+  input.addEventListener("input", () => {
+    stop();
+    draw(input.valueAsNumber / 100);
+  });
+
+  play.addEventListener("click", () => {
+    stop();
+    let start: number | undefined;
+    function tick(now: number) {
+      start ??= now;
+      const t = Math.min(1, (now - start) / duration);
+      input.valueAsNumber = t * 100;
+      draw(t);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+  });
+
+  document.addEventListener("visibilitychange", stop);
+  reduced.addEventListener("change", updateMotion);
+  updateMotion();
+  draw(input.valueAsNumber / 100);
+  controls.hidden = false;
 }

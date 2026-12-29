@@ -1,64 +1,73 @@
 ---
-import "../../styles/notes.css";
 import type { InferGetStaticPropsType } from "astro";
 import { render } from "astro:content";
 import License from "../../components/License.astro";
-import Page from "../../layouts/Page.astro";
-import {
-  localePaths,
-  localeInfo,
-  locales,
-  dateLabel,
-} from "../../i18n/locales";
+import Prose from "../../components/Prose.astro";
+import { dateLabel, editions, localeInfo, localePaths } from "../../i18n/locales";
 import { messages } from "../../i18n/messages";
-import { getNotes } from "../../publication/collections";
-import { site } from "../../site";
+import Page from "../../layouts/Page.astro";
+import { getNotes } from "../../publishing/collections";
+import { noteUrl } from "../../publishing/entries";
+import "../../styles/notes.css";
+
 export const getStaticPaths = localePaths;
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { locale } = Astro.props;
 const t = messages[locale];
+const other = localeInfo[locale].other;
+const all = await getNotes();
+const translations = new Map(
+  all.filter((note) => note.locale === other).map((note) => [note.key, noteUrl(note)]),
+);
 const notes = await Promise.all(
-  (await getNotes(locale)).map(async (note) => {
-    const { Content } = await render(note);
-    return { note, Content };
-  }),
+  all
+    .filter((note) => note.locale === locale)
+    .map(async (note) => {
+      const { Content, remarkPluginFrontmatter } = await render(note);
+      return {
+        data: note.data,
+        translation: translations.get(note.key),
+        Content,
+        hasMath: remarkPluginFrontmatter.hasMath === true,
+      };
+    }),
 );
 ---
 
 <Page
   locale={locale}
-  title={`${t.notes} — ${site.author}`}
-  description={t.notesIntro}
-  languageUrl={`/${localeInfo[locale].other}/notes/`}
-  alternates={locales.map((locale) => ({ locale, url: `/${locale}/notes/` }))}
+  title={t.notes}
+  alternates={editions("notes/")}
+  hasMath={notes.some((item) => item.hasMath)}
 >
-  <header class="page-heading">
-    <p class="eyebrow" data-reveal>
-      {t.notes}
-    </p>
-    <h1 data-reveal>{t.notesTitle}</h1>
-    <p class="lead" data-reveal>
-      {t.notesIntro}
-    </p>
-  </header>
-  <div class="notes-list">
+  <h1 class="page-title" data-pagefind-meta="title">
+    {t.notes}
+  </h1>
+  <div class="notes">
     {notes.length === 0 && <p>{t.empty}</p>}
-    {notes.map(({ note, Content }) => (
-      <article class="note" data-reveal data-pagefind-body>
-        <div class="note-meta" data-pagefind-ignore>
-          <time datetime={note.data.publishedAt.toISOString()}>
-            {dateLabel(note.data.publishedAt, locale)}
+    {notes.map(({ data, translation, Content }) => (
+      <article class="note" data-pagefind-body>
+        <div class="caption" data-pagefind-ignore>
+          <time datetime={data.publishedAt.toISOString()}>
+            {dateLabel(data.publishedAt, locale)}
           </time>
-          {note.data.sample && <span>{t.sample}</span>}
+          {data.sample && <span class="sample">{t.sample}</span>}
+          {translation && (
+            <a lang={localeInfo[other].tag} hreflang={localeInfo[other].tag} href={translation}>
+              {localeInfo[other].label}
+            </a>
+          )}
         </div>
-        <div class="prose">
-          <h2 id={note.data.slug}>
-            <a href={`#${note.data.slug}`}>{note.data.title}</a>
+        <div>
+          <h2 id={data.slug}>
+            <a href={`#${data.slug}`}>{data.title}</a>
           </h2>
-          <Content />
+          <Prose>
+            <Content />
+          </Prose>
         </div>
       </article>
     ))}
   </div>
-  {notes[0] && <License locale={locale} license={notes[0].note.data.license} />}
+  {notes.length > 0 && <License locale={locale} />}
 </Page>

@@ -1,21 +1,19 @@
 ---
-import type { CollectionEntry } from "astro:content";
 import type { Locale } from "../i18n/locales";
 import { messages } from "../i18n/messages";
+import { site } from "../site";
 
 interface Props {
   locale: Locale;
-  license: CollectionEntry<"posts">["data"]["license"];
 }
-const { locale, license } = Astro.props;
-const t = messages[locale];
+const t = messages[Astro.props.locale];
 ---
 
-<p class="license" data-pagefind-ignore>
+<p class="license">
   <span>
     {t.textLicense}{" "}
     <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">
-      {license}
+      {site.license}
     </a>
   </span>
   <span>

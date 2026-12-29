@@ -1,101 +1,72 @@
 # Writing
 
-Use Markdown for prose and MDX for pieces that embed Astro components. Posts hold articles, essays, and diary entries; notes share a chronological stream.
+Choose [posts](../src/content/posts) for an article with its own page or [notes](../src/content/notes) for a short entry on a shared page. Use Markdown for prose and MDX when you need to import a component or an image.
 
-## Add a piece
+## Start a draft
 
-Create a file under `src/content/posts/{locale}/` or `src/content/notes/{locale}/`, where the locale is `en` or `zh-hans`.
+Save the file directly under `en/` or `zh-hans/`. Here’s a draft for `src/content/posts/en/a-small-observation.md`.
 
-```yaml
+```md
 ---
-translationKey: a-small-observation
-locale: en
 title: A small observation
-description: A thought I wanted to keep.
+description: Why the last few pixels of a movement are worth watching.
 slug: a-small-observation
 publishedAt: "2026-09-13"
 draft: true
 ---
+
+Slide a book across a desk. Watch your hand just before it stops.
 ```
 
-Only `draft` is optional here. Slugs and translation keys use lowercase words joined by hyphens; the locale must match the folder. Keep public slugs stable. Posts receive separate URLs; note slugs become fragments.
+The first four fields are required. Write a description that makes sense on its own in the RSS feed. Quote dates as `YYYY-MM-DD`.
 
-| Optional field | Meaning                                                            |
-| -------------- | ------------------------------------------------------------------ |
-| `updatedAt`    | Revision date, displayed on articles                               |
-| `tags`         | IDs from [entries.ts](../src/publication/entries.ts); default `[]` |
-| `draft`        | Exclude from public output; default `false`                        |
-| `sample`       | Display the sample label; default `false`                          |
-| `license`      | Defaults to the only accepted value, `CC-BY-NC-SA-4.0`             |
+**A future date won’t delay publication.** Use `draft: true` to hide a piece from the site. Remove it locally to preview with `pnpm dev`, then restore it before committing unfinished work. Anyone with repository access can still read the draft.
 
-Quote dates as `"YYYY-MM-DD"` so YAML preserves them for validation. Revision dates must not precede publication; tags must be unique. Future dates do **not** schedule publication; `draft` controls visibility. The [content schema](../src/publication/schema.ts) is authoritative.
+- `updatedAt` displays a revision date on articles. It must be on or after `publishedAt`.
+- `tags: [design, web]` adds RSS categories. Only articles appear on topic pages. Choose distinct [tag IDs](../src/publishing/schema.ts).
+- `sample: true` labels a published example. It still appears in search and RSS.
 
-## Translate
+## Translate without changing a link
 
-Add a file in the other locale folder with the same descriptive filename and `translationKey`. Translate the title, description, and body naturally; slugs and dates may differ. The filename organizes source, the key links translations, and the slug determines the URL. Articles link to published counterparts; notes switch between edition streams.
+Pair translations by filename within the same collection. The extension can differ. Each edition has its own `slug`, which sets the public URL.
 
-Interface copy belongs in `src/i18n/en.ts` and `src/i18n/zh-hans.ts`. Follow the [voice guidance](design.md#language-and-voice).
+| File under `src/content/`                                                         | Public URL                         |
+| --------------------------------------------------------------------------------- | ---------------------------------- |
+| [posts/en/reading-space.mdx](../src/content/posts/en/reading-space.mdx)           | `/en/posts/a-quieter-web/`         |
+| [posts/zh-hans/reading-space.mdx](../src/content/posts/zh-hans/reading-space.mdx) | `/zh-hans/posts/a-place-to-think/` |
+| [notes/en/defaults.md](../src/content/notes/en/defaults.md)                       | `/en/notes/#defaults`              |
 
-## Code and math
+Write slugs in lowercase ASCII letters and digits, with single hyphens between words. Keep published slugs stable. Within a folder, even drafts reserve their slug and filename. `example.md` and `example.mdx` count as duplicates.
 
-Specify a language on code fences, such as `ts`, `css`, or `sh`. Expressive Code supplies highlighting, copy controls, frames, and markers.
+## Structure the piece
 
-| Fence metadata          | Use                                   |
-| ----------------------- | ------------------------------------- |
-| `title="example.ts"`    | Show a filename                       |
-| `{2-4}`                 | Highlight lines                       |
-| `ins={3}` / `del={2}`   | Mark additions or removals            |
-| `showLineNumbers=false` | Hide numbering for a short snippet    |
-| `startLineNumber=10`    | Start an excerpt at its original line |
+The template supplies the title. Start article sections with `##`. Two or more level-two headings create a contents list. Note titles already use `##`, so start note sections with `###`.
 
-See [frames](https://expressive-code.com/key-features/frames/), [markers](https://expressive-code.com/key-features/text-markers/), and [line numbers](https://expressive-code.com/plugins/line-numbers/). These work in Markdown and MDX.
+Within a note, use ordinary heading links and footnotes. To link to another note, use its full path and fragment, such as `/en/notes/#defaults`. Keep raw HTML IDs and equation labels unique across the page. The site reserves IDs beginning with `site:`.
 
-Use `$…$` for inline math and `$$…$$` on separate lines for display math. Invalid TeX fails the build; macros are document-scoped. Equation references such as `\eqref{label}` need JavaScript. Keep labels unique across notes sharing a page.
+### Code and mathematics
 
-## Diagrams and components
+Start a code block with a language identifier. For example, `ts title="position.ts" {4}` labels a TypeScript example and highlights line four. Add `showLineNumbers` when referring to specific lines.
 
-Mermaid fences work in either format. Supply an accessible title and description, and explain the diagram in surrounding prose:
+Use `$…$` inline or put each `$$` on its own line for display math. Macros apply to one file. Link to `\label{ease}` with `[the cubic](#ease)` for a reference that works without JavaScript. Automatic references such as `\eqref{ease}` require JavaScript.
+
+### Figures, flowcharts and experiments
+
+Keep images in [assets](../src/content/assets). The [reading example](../src/content/posts/en/reading-space.mdx) shows how to use `Figure`. Describe the image in `alt` and explain what to notice in the caption.
+
+The site supports Mermaid flowcharts only. Put a plain-text caption after `mermaid` and describe the flow in `accDescr`.
 
 ````md
-```mermaid
+```mermaid A note can become an article years later.
 flowchart LR
-  accTitle: Developing a thought
-  accDescr: An observation becomes a note, then an article.
+  accTitle: Revisiting a note
+  accDescr: An observation becomes a note. Reading it later may lead to an article.
   A[Observation] --> B[Note] --> C[Article]
 ```
 ````
 
-Diagrams render in the browser; without enhancement, readers see the source.
+Review MDX imports before use because they run at build time. Keep an experiment’s code, styles and translations together in [embeds](../src/content/embeds). The [motion example](../src/content/embeds/easing/Easing.astro) takes a locale and shows a useful comparison even without JavaScript.
 
-From a locale content folder, MDX can import an Astro component:
+## Before publishing
 
-```mdx
-import EasingExperiment from "../../embeds/easing/Easing.astro";
-
-<EasingExperiment locale="en" />
-```
-
-Use `locale="zh-hans"` for Chinese. Keep each embed’s code, copy, and styles under `src/content/embeds/`; import assets from `src/content/assets/`. Embeds accept props and own their effects, without importing the blog’s interface or navigation. MDX executes at build time; only add trusted source.
-
-## Images and supporting detail
-
-Store article images in `src/content/assets/` for Astro optimization. Markdown accepts ordinary image syntax. For a caption in MDX:
-
-```mdx
-import Figure from "../../embeds/Figure.astro";
-import image from "../../assets/spacing.webp";
-
-<Figure src={image} alt="Two layouts with different paragraph spacing.">
-  The same text, with more room between paragraphs on the right.
-</Figure>
-```
-
-Alt text describes what matters in the image; captions add context or attribution. Astro supplies dimensions and responsive sources. A native `<details>` and descriptive `<summary>` can hold a supporting derivation without interrupting the main argument.
-
-Tags generate topic pages. Search, related reading, RSS, and sharing cards use existing content and metadata; no extra publication steps are needed.
-
-## Publish
-
-Remove `draft: true`, run `pnpm verify`, and review `pnpm preview`. Check title wrapping, links, search, code, math, diagrams, and sharing cards in both themes. Samples retain `sample: true` until replaced; update any output tests that use them as fixtures.
-
-Templates display the licenses automatically: CC BY-NC-SA 4.0 for text, MIT for code. See [license scope](../README.md#license).
+Run [`pnpm verify`](../README.md#check-a-change), then `pnpm preview`. Follow the translation and section links, search for a phrase and check the entry in `/{locale}/rss.xml`. For articles, inspect `/og/{locale}/posts/{slug}.png` for cropped titles. Stop the preview with `pnpm preview stop`.

@@ -1,0 +1,17 @@
+---
+import { north, south } from "./geometry";
+import "./cover.css";
+---
+
+<svg class="cover" viewBox="-270 -270 540 540" aria-hidden="true" fill="currentColor">
+  <g class="disc">
+    <g transform="rotate(-30)">
+      <g transform="translate(12 -8)">
+        <path class="north" d={north} />
+      </g>
+      <g transform="translate(-12 8) rotate(180)">
+        <path class="south" d={south} />
+      </g>
+    </g>
+  </g>
+</svg>

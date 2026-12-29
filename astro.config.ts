@@ -1,19 +1,20 @@
-import { defineConfig, fontProviders } from "astro/config";
 import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
-import pagefind from "astro-pagefind";
+import { defineConfig, fontProviders } from "astro/config";
 import expressiveCode from "astro-expressive-code";
-import { locales } from "./src/i18n/locales.ts";
+import pagefind from "astro-pagefind";
+import { geistMono, inter } from "./src/publishing/fonts.ts";
+import { documentAnchors } from "./src/publishing/markdown/anchors.ts";
+import { codeOptions } from "./src/publishing/markdown/code.ts";
+import { diagramsPlugin } from "./src/publishing/markdown/diagrams.ts";
+import { mathPlugin } from "./src/publishing/markdown/math.ts";
 import { site } from "./src/site.ts";
-import { footnotesPlugin } from "./src/markdown/footnotes.ts";
-import { mathPlugin } from "./src/markdown/math.ts";
-import { codeOptions } from "./src/markdown/code.ts";
-import { diagramsPlugin } from "./src/markdown/diagrams.ts";
 
 export default defineConfig({
   site: site.url,
   trailingSlash: "always",
+  experimental: { collectionMetadata: true },
   integrations: [
     expressiveCode(codeOptions),
     mdx(),
@@ -21,8 +22,11 @@ export default defineConfig({
     pagefind({
       indexConfig: {
         excludeSelectors: [
+          ".expressive-code .header",
           ".expressive-code .gutter",
-          ".expressive-code .copy",
+          ".math-display",
+          "[data-footnote-ref]",
+          "[data-footnote-backref]",
         ],
       },
     }),
@@ -30,59 +34,26 @@ export default defineConfig({
   image: { layout: "constrained" },
   fonts: [
     {
-      name: "STIX Two Math",
-      cssVariable: "--font-math",
-      provider: fontProviders.local(),
-      fallbacks: ["math"],
-      options: {
-        variants: [
-          {
-            src: [
-              "@fontsource/stix-two-math/files/stix-two-math-latin-400-normal.woff2",
-            ],
-          },
-        ],
-      },
-    },
-    {
       name: "Inter",
-      cssVariable: "--font-prose",
+      cssVariable: "--font-display",
       provider: fontProviders.local(),
-      options: {
-        variants: [
-          {
-            src: [
-              "@fontsource-variable/inter/files/inter-latin-standard-normal.woff2",
-            ],
-          },
-          {
-            src: [
-              "@fontsource-variable/inter/files/inter-latin-standard-italic.woff2",
-            ],
-          },
-        ],
-      },
-      fallbacks: ["PingFang SC", "Microsoft YaHei", "sans-serif"],
+      options: { variants: [{ src: [inter] }] },
+      // Astro's adjusted Arial wraps the cover name onto four lines while Inter loads.
+      optimizedFallbacks: false,
     },
     {
-      name: "Geist Mono Variable",
+      name: "Geist Mono",
       cssVariable: "--font-mono",
-      provider: fontProviders.npm({ remote: false }),
-      weights: ["100 900"],
-      styles: ["normal"],
+      provider: fontProviders.local(),
+      options: { variants: [{ src: [geistMono] }] },
       fallbacks: ["monospace"],
     },
   ],
-  i18n: {
-    locales: [...locales],
-    defaultLocale: "en",
-    routing: { prefixDefaultLocale: true },
-  },
   markdown: {
     processor: satteri({
       features: { math: true },
-      mdastPlugins: [mathPlugin],
-      hastPlugins: [footnotesPlugin, diagramsPlugin],
+      mdastPlugins: [mathPlugin, diagramsPlugin],
+      hastPlugins: [documentAnchors],
     }),
   },
 });

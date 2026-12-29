@@ -1,71 +1,38 @@
-# Design
+# Designing for reading
 
-A personal notebook with the quiet of a future study. The hierarchy is **writing → author → atmosphere**. Depth comes from spacing, clear silhouettes, and controlled light. Movement follows an action, then settles.
+Give the headline and vermilion disc room on the home page. On an article page, keep the title, summary, date and byline together so the reader can move straight into the opening paragraph.
 
-## Composition and identity
+## Type and color
 
-The author rail anchors wide layouts and becomes a compact header on smaller screens. Aligned dates, titles, summaries, and fine rules organize the writing list. Avoid containers that add no useful grouping. Navigation pairs text with notebook, note, and person icons; the active item uses the accent. GitHub and RSS move from the author rail to the footer on narrow layouts.
+[The palette](../src/styles/tokens.css) has two reds. Use `--vermilion` for artwork and `--color-accent` for links and focus indicators. Check contrast on the surface where each appears, including code blocks and search results.
 
-The home’s tilted particle orbit provides the science-fiction character: a defined rim, sparse dust, and an open center. Keep it beside the introduction and outside the reading column. Articles carry the accent without the scene; the language-selection page hides decoration on narrow screens.
+Inter sets Latin text in headings and navigation. English prose uses local serif fonts. Chinese prose uses shorter lines and more space between them. Let the browser choose Chinese glyphs through `sans-serif`. Keep `lang="zh-Hans"` on Chinese pages and mark language changes on individual links. Screen readers also use these tags for pronunciation.
 
-The mark is a circle split by a diagonal gap, with a cool lower segment. Preserve its silhouette at favicon size. **Romeo Ahmed** and **Keep it simple, stupid.** remain separate; mark the motto as English on Chinese pages.
+Adjust [prose styles](../src/styles/prose.css) within `@scope` to keep highlighted code independent. Check where headings wrap. In Chinese, look for punctuation stranded at the start of a line and uneven spacing around Latin text and numbers. See [W3C’s Chinese layout requirements](https://www.w3.org/TR/clreq/).
 
-## Typography and color
+## Reader modes
 
-Inter serves Western text, system fonts Chinese, Geist Mono code and occasional metadata, and STIX Two Math formulas. Keep Inter’s optical sizing and avoid discretionary code ligatures. Prose is `1.0625rem`: English has a `68ch` maximum measure and 1.8 line height; Chinese uses `38em` and 1.95. Container queries move the contents above the prose when space is limited, including with enlarged text.
+Keep the headline separate from the summary. If you change `header-title`, check that Firefox Reader View shows the Chinese title exactly once. The [code renderer](../src/publishing/markdown/code.ts) preserves literal newlines because reader modes may strip line wrappers.
 
-Let titles wrap. Keep metadata at least 12 px and standalone controls 44 px. Wide code, equations, tables, and diagrams scroll locally; the page does not. Print uses a light palette, wraps code, and removes navigation and decoration.
+Give each figure a visible caption. Safari Reader can omit an inline diagram without one. Put interactive controls in a form and keep the explanation outside it so the example still makes sense when controls disappear.
 
-[tokens.css](../src/styles/tokens.css) defines the palette. Light mode pairs warm paper and dark ink with muted teal. Dark mode uses cool charcoal, warm text, and a softer luminous accent. Tune themes independently in OKLCH, including gradient and color-mix interpolation. Keep reading surfaces opaque. Check actual contrast; decorative rules do not replace visible focus or control boundaries.
+## Movement
 
-## Language and voice
+The [cover](../src/components/artwork/Cover.astro) and share images use the same [geometry](../src/components/artwork/geometry.ts). The gap in the disc lines up with the small mark. A diagonal wipe follows that gap on wide screens. In a single column, the disc fades with the page to avoid crossing the text.
 
-Write each edition naturally in its own language. Interface text should help readers act or recover from an error. Keep technical names where useful; never combine the author, English motto, and topic list into one translated sentence.
+[Page transitions](../src/styles/transitions.css) pair visible headlines by slug within one edition. Keep the first line anchored at the top left as the title changes width. Unrelated headlines should fade separately.
 
-Language choice is explicit. The switch pairs a language icon with the destination’s native name, including on narrow screens. Link to a published translation or explain its absence. Do not invent translations or biography. Sample content keeps its visible label; implementation and acceptance notes stay out of website copy.
+With reduced motion, keep the disc still and navigation immediate. The [motion example](../src/content/embeds/easing/Easing.astro) keeps its slider and hides playback.
 
-## Motion
+## Check the production build
 
-The selected title travels upward into the article heading. Preserve that continuity and restore context on return. Paragraphs use small travel with unchanged scale; the author rail stays still. Language changes use the page transition rather than character morphing.
+Run `pnpm build` and `pnpm preview`. Check both editions in light and dark themes.
 
-| Interaction                      | Timing and curve                                              | Intent                                                                                                    |
-| -------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Selected title                   | 720 ms; `cubic-bezier(.34, 0, .16, 1)`                        | Gentle launch, clear travel, settled arrival                                                              |
-| Outgoing page                    | 160 ms; `ease-in` opacity                                     | Clear space for the incoming composition                                                                  |
-| Incoming page                    | 400 ms; `cubic-bezier(.2, 0, 0, 1)`                           | 10 px travel; starts at 320 ms with a paired title, otherwise 80 ms; reverses direction on history return |
-| Recent writing / same-page links | **520 ms; `sine.inOut`**                                      | Smooth acceleration and deceleration; travel beyond one viewport may extend toward 720 ms                 |
-| First-load text                  | 480 ms; `power2.out`                                          | 8 px travel; at most 180 ms total staggering; no replay on route changes                                  |
-| Search dialog                    | 320 ms; `power3.out`                                          | 10 px entry, no scaling or result staggering; focus is immediate and dismissal remains native             |
-| Link arrows                      | 240 ms; `power2.out`                                          | 3 px down for recent writing, 3 px left for back, 5 px right for article links                            |
-| Scene arrival                    | 240 ms; `power1.out` crossfade, 950 ms; `power2.out` settling | Replace the static motif only after a rendered frame; settle once per mount                               |
-| Scene pointer response           | 520 ms position / 720 ms influence; `power3.out`              | Retarget local displacement and small depth rotations; release to rest on exit or cancellation            |
+1. Try a wide window, then 320 CSS pixels and enlarged text. Check the contents list, menus, formulas and tables. A wide block should scroll independently of the page.
+2. Open an article from a scrolled list. Follow a footnote and its return link. Navigate back to the list and check the scroll position. Watch for overlapping titles, then repeat with reduced motion.
+3. Use the keyboard to skip navigation, open the contents, change the theme and search. Press Escape in search and check that focus returns to the search button.
+4. With a Chinese input method, start a second character immediately after committing the first. Unfinished pinyin should stay out of the query.
+5. Check the controls in forced colors. With JavaScript off, follow the translation link and read the diagrams. In reader mode, inspect the byline, code line breaks, captions and formulas.
+6. In [The shape of a pause](../src/content/posts/en/animation-easing.mdx), move the slider to the end and open print preview. The graph should match the caption, with the markers at 50% and 87.5%. The collapsed derivation should print in full.
 
-Title snapshots preserve aspect ratio and exchange opacity over 120 ms. Color and rule feedback takes 180 ms; focus is immediate. Recent writing lands with a 2 rem inset. Wheel, touch, keyboard, history, and new navigation interrupt scrolling. Retarget from the current pose instead of restarting.
-
-The article experiment compares linear motion with `power2.out` over 720 ms. Playback is explicit; the slider inspects the same timeline. Reduced motion keeps manual inspection and removes playback.
-
-Particle response stays within the motif. Pressure modestly increases displacement; exit, cancellation, or lost focus restores rest. Touch scrolling remains native. No idle rotation, blinking, bloom, or trails.
-
-Reduced motion removes route travel, parallax, and settling, including when changed mid-animation. Content stays visible before enhancement. Theme changes apply promptly without prolonged low-contrast blending. The appearance control shows a monitor for system preference, a sun for light, and a moon for dark; the icon remains visible when its text is hidden on narrow layouts. [Architecture](architecture.md#browser-lifetimes-and-motion) defines ownership and cleanup.
-
-## Search and sharing
-
-Topics form a quiet line above the writing list. Related pieces follow the article; notes share one license line at the stream’s end.
-
-Search uses the reading palette, a 16 px input, clear focus, and roomy excerpts. The empty state identifies the edition. Keep the background still and show results without decorative delay. The native contents disclosure remains keyboard-operable in both wide and narrow layouts.
-
-Sharing cards use warm paper, dark ink, the mark, a large title, and a fine footer rule. Keep author and motto separate. Articles receive individual 1200 × 630 cards; other pages use the edition card. Article artwork keeps its authored colors in both themes, with captions nearby.
-
-## Review
-
-Check home, article, notes, and about pages in both languages and themes, at narrow and wide widths and with enlarged text.
-
-- Writing dominates; decoration neither overlaps it nor delays access.
-- Titles, metadata, code, and math remain legible; only wide content scrolls locally.
-- Keyboard focus, touch targets, translation states, and copy feedback are clear.
-- Title travel and scrolling remain continuous under repeated input and history navigation.
-- Normal and reduced motion work; settled scenes stop rendering.
-- Theme changes, diagrams, and font loading create no distracting gaps or flashes.
-- Print preserves content and removes decorative UI.
-
-Automated checks support review; they do not establish motion quality or assistive-technology usability.
+Stop the server with `pnpm preview stop`.

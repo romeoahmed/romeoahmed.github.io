@@ -1,0 +1,42 @@
+---
+import { Search, X } from "@lucide/astro";
+import type { Locale } from "../i18n/locales";
+import { messages } from "../i18n/messages";
+import "../styles/search.css";
+
+interface Props {
+  locale: Locale;
+}
+const t = messages[Astro.props.locale];
+---
+
+<button
+  class="search-trigger"
+  type="button"
+  aria-label={t.search}
+  title={t.search}
+  aria-keyshortcuts="Meta+K Control+K"
+  commandfor="site:search"
+  command="show-modal"
+  hidden
+>
+  <Search size={20} />
+</button>
+<dialog id="site:search" class="search-dialog" aria-label={t.search} closedby="any">
+  <div class="search-bar">
+    <Search size={20} />
+    <pagefind-config excerpt-ellipsis="…"></pagefind-config>
+    <pagefind-input placeholder={t.searchHint} hidden></pagefind-input>
+    <span role="status">{t.searchLoading}</span>
+    <span role="alert" hidden>
+      {t.searchError}
+    </span>
+    <button type="button" aria-label={t.searchClose} commandfor="site:search" command="close">
+      <X size={22} />
+    </button>
+  </div>
+  <pagefind-summary></pagefind-summary>
+  <pagefind-results show-images="false"></pagefind-results>
+</dialog>
+
+<script src="./search.ts"></script>

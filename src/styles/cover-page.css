@@ -1,0 +1,109 @@
+@layer components {
+  .front {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding-block: clamp(1rem, 2vw, 2.5rem) clamp(1.5rem, 4vw, 4.5rem);
+
+    header {
+      display: flex;
+      min-block-size: 2.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(1rem, 4vw, 5rem);
+    }
+  }
+
+  .signature {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    gap: 2.2vw;
+    padding-block: 1rem 2.5rem;
+
+    h1 {
+      font-size: clamp(4rem, min(12.25vw, 24svh), 11.8rem);
+      line-height: 0.87;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      font-weight: 730;
+      margin-inline-start: -0.05em;
+    }
+
+    p {
+      font: italic clamp(1.4rem, 1rem + 1.55vw, 2.75rem)/1.2 var(--reading);
+      letter-spacing: -0.025em;
+      margin-block-start: clamp(1.75rem, 3vw, 3.75rem);
+    }
+
+    .cover {
+      max-block-size: 65svh;
+    }
+  }
+
+  .edition-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: clamp(0.85rem, 1.5vw, 2rem);
+    border-block-start: 2px solid;
+    font-size: clamp(1.25rem, 1rem + 1.75vw, 2.7rem);
+    line-height: 1.2;
+    font-weight: 560;
+    letter-spacing: -0.015em;
+
+    svg {
+      width: 1em;
+      height: 1em;
+      stroke-width: 1.7;
+    }
+  }
+
+  .not-found {
+    align-self: center;
+    margin-block: 2.5rem;
+    font-size: clamp(1.35rem, 3vw, 3rem);
+
+    h1 {
+      font-size: clamp(7rem, 24vw, 20rem);
+      letter-spacing: -0.025em;
+      color: var(--vermilion);
+    }
+  }
+
+  @container page (width < 43rem) {
+    .signature {
+      grid-template-columns: auto;
+      align-content: center;
+      gap: 0;
+      padding-block: 0.625rem 1.75rem;
+
+      h1 {
+        font-size: min(23.5vw, 7.75rem);
+      }
+
+      p {
+        margin-block-start: 1.15rem;
+      }
+
+      .cover {
+        inline-size: auto;
+        max-inline-size: 78%;
+        block-size: min(70vw, 34svh);
+        justify-self: end;
+        margin-block-start: 0.5rem;
+      }
+    }
+  }
+
+  @container page (width < 19rem) {
+    .front nav {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+}

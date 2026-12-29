@@ -1,0 +1,115 @@
+---
+import BeforePaint from "../components/BeforePaint.astro";
+import MathStyles from "../components/MathStyles.astro";
+import { Font } from "astro:assets";
+import { localeInfo, locales, type Alternate, type Locale } from "../i18n/locales";
+import { messages } from "../i18n/messages";
+import type { Post } from "../publishing/entries";
+import { site } from "../site";
+import styles from "../styles/global.css?url";
+
+export interface Props {
+  locale?: Locale;
+  title?: string;
+  description?: string;
+  alternates?: readonly Alternate[];
+  article?: Post;
+  hasMath?: boolean;
+  noindex?: boolean;
+}
+
+const { locale, title, description, alternates = [], article, hasMath, noindex } = Astro.props;
+const language = locale ?? "en";
+const t = messages[language];
+const tag = localeInfo[language].tag;
+const pageTitle = title ? `${title} — ${site.author}` : site.author;
+const summary = description ?? t.description;
+const canonical = Astro.url.href;
+const isFront = Astro.url.pathname === "/";
+const feeds = isFront ? locales : locale ? [locale] : [];
+const image = new URL(
+  `/og/${locale ?? "cover"}${article ? `/posts/${article.data.slug}` : ""}.png`,
+  Astro.site,
+);
+const metadata = article && {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: article.data.title,
+  description: summary,
+  url: canonical,
+  mainEntityOfPage: canonical,
+  image: image.href,
+  inLanguage: tag,
+  datePublished: article.data.publishedAt.toISOString(),
+  dateModified: (article.data.updatedAt ?? article.data.publishedAt).toISOString(),
+  author: {
+    "@type": "Person",
+    name: site.author,
+    url: new URL(`/${language}/about/`, Astro.site).href,
+  },
+};
+---
+
+<!doctype html>
+<html lang={tag}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <BeforePaint />
+    <title>{pageTitle}</title>
+    <meta name="description" content={summary} />
+    <meta name="author" content={site.author} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href={styles} />
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-mono" />
+    {hasMath && <MathStyles />}
+    {noindex ? (
+      <meta name="robots" content="noindex, follow" />
+    ) : (
+      <>
+        <link rel="canonical" href={canonical} />
+        {alternates.map(({ locale, url }) => (
+          <link rel="alternate" hreflang={localeInfo[locale].tag} href={new URL(url, Astro.site)} />
+        ))}
+        {(isFront || Astro.url.pathname === `/${locale}/`) && (
+          <link rel="alternate" hreflang="x-default" href={Astro.site} />
+        )}
+        <meta property="og:type" content={article ? "article" : "website"} />
+        <meta property="og:title" content={title ?? site.author} />
+        <meta property="og:description" content={summary} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:site_name" content={site.author} />
+        <meta property="og:image" content={image} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={article?.data.title ?? site.author} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
+    {feeds.map((edition) => (
+      <link
+        rel="alternate"
+        type="application/rss+xml"
+        title={`${site.author} — ${localeInfo[edition].label}`}
+        href={`/${edition}/rss.xml`}
+      />
+    ))}
+    {metadata && (
+      <>
+        <meta property="article:published_time" content={metadata.datePublished} />
+        <meta property="article:modified_time" content={metadata.dateModified} />
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(metadata).replace(/</g, "\\u003c")}
+        />
+      </>
+    )}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

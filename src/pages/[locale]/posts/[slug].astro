@@ -2,18 +2,21 @@
 import type { InferGetStaticPropsType } from "astro";
 import { render } from "astro:content";
 import Article from "../../../layouts/Article.astro";
-import { getPosts } from "../../../publication/collections";
+import { getPosts } from "../../../publishing/collections";
+import { articleLinks } from "../../../publishing/entries";
+
 export async function getStaticPaths() {
-  return (await getPosts()).map((post) => ({
-    params: { locale: post.data.locale, slug: post.data.slug },
-    props: { post },
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { locale: post.locale, slug: post.data.slug },
+    props: { post, ...articleLinks(post, posts) },
   }));
 }
+
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-const { post } = Astro.props;
-const { Content, headings } = await render(post);
+const { Content, headings, remarkPluginFrontmatter } = await render(Astro.props.post);
 ---
 
-<Article post={post} headings={headings}>
+<Article {...Astro.props} headings={headings} hasMath={remarkPluginFrontmatter.hasMath === true}>
   <Content />
 </Article>

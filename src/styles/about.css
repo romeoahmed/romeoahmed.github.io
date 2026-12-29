@@ -1,38 +1,50 @@
 @layer components {
-  .about-mark svg {
-    inline-size: 6rem;
-    block-size: 6rem;
-  }
-
-  .about-layout {
+  .about {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 13rem;
-    gap: 3rem;
-  }
-
-  .about-mark {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    grid-template-columns: 1.35fr 1fr;
     align-items: center;
-    aspect-ratio: 0.8;
-    align-self: start;
-    padding: 2rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-rule);
-  }
+    gap: 5vw;
+    margin-block-start: clamp(2.5rem, 6vw, 7rem);
 
-  .personal-motto {
-    color: var(--color-accent);
-  }
-
-  @container page (width < 42rem) {
-    .about-layout {
-      grid-template-columns: minmax(0, 1fr);
+    h1 {
+      margin-block: 0 1.5rem;
+      font-size: clamp(3.3rem, 6.7vw, 7.3rem);
+      line-height: 1;
     }
 
-    .about-mark {
-      display: none;
+    p {
+      font: 1.3rem/1.65 var(--reading);
+      max-inline-size: 43ch;
+      margin-block-end: 1.1rem;
+    }
+
+    p:lang(zh-Hans) {
+      font-size: 1.125rem;
+      line-height: 1.9;
+    }
+
+    .motto {
+      font:
+        italic 1.55rem/1.35 charter,
+        georgia,
+        serif;
+      color: var(--color-muted);
+      margin-block-end: 2.5rem;
+    }
+
+    .action {
+      margin-inline-end: 1.5rem;
+    }
+  }
+
+  @container page (width < 43rem) {
+    .about {
+      grid-template-columns: auto;
+
+      .cover {
+        inline-size: 65%;
+        justify-self: end;
+      }
     }
   }
 }

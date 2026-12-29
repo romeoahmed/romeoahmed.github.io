@@ -1,24 +1,23 @@
 ---
-import { ArrowRight } from "@lucide/astro";
-import Page from "../layouts/Page.astro";
+import EditionLinks from "../components/EditionLinks.astro";
+import Mark from "../components/artwork/Mark.astro";
+import { editions, localeInfo } from "../i18n/locales";
 import { messages } from "../i18n/messages";
-import { locales, localeInfo, home } from "../i18n/locales";
-import { site } from "../site";
+import Document from "../layouts/Document.astro";
+import "../styles/cover-page.css";
 ---
 
-<Page title={`${messages.en.notFoundTitle} — ${site.author}`} noindex>
-  <div class="not-found">
-    <p class="eyebrow">404</p>
-    <h1>{messages.en.notFoundTitle}</h1>
-    {locales.map((locale) => (
-      <p lang={localeInfo[locale].tag}>{messages[locale].notFoundBody}</p>
-    ))}
-    <div class="error-links">
-      {locales.map((locale) => (
-        <a href={home(locale)} lang={localeInfo[locale].tag}>
-          {localeInfo[locale].label} <ArrowRight />
-        </a>
+<Document title={messages.en.notFoundTitle} noindex>
+  <main class="front page-width">
+    <header>
+      <Mark />
+    </header>
+    <div class="not-found">
+      <h1>404</h1>
+      {editions().map(({ locale }) => (
+        <p lang={localeInfo[locale].tag}>{messages[locale].notFoundTitle}</p>
       ))}
     </div>
-  </div>
-</Page>
+    <EditionLinks />
+  </main>
+</Document>

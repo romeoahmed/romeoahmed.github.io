@@ -1,139 +1,197 @@
 @layer components {
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-size: 0.75rem;
+  .story-head,
+  .reading-layout,
+  .afterword {
+    max-inline-size: var(--measure);
+    margin-inline: auto;
+  }
+
+  .story-head {
+    padding-block: clamp(2.5rem, 5vw, 5rem) 2rem;
+    border-block-end: 1px solid var(--color-rule);
+    margin-block-end: 2rem;
+
+    :where(.caption) a {
+      color: var(--color-accent);
+    }
+
+    :where(.caption, .byline) a:where(:hover) {
+      text-decoration: underline;
+      text-underline-offset: 0.18em;
+    }
+
+    .header-title {
+      font-size: clamp(3rem, 1.45rem + 4.25vw, 4.75rem);
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      line-height: 1.02;
+      margin-block: 1.3rem;
+      margin-inline-start: -0.05em;
+    }
+
+    .header-title:lang(zh-Hans) {
+      font-size: clamp(2.15rem, 8.1vw, 4.4rem);
+      letter-spacing: -0.018em;
+      line-height: 1.16;
+    }
+  }
+
+  .standfirst {
+    font: clamp(1.4rem, 1.15rem + 0.7vw, 1.8rem)/1.4 var(--reading);
+    text-wrap: balance;
+    letter-spacing: -0.018em;
     color: var(--color-muted);
-    min-block-size: 2.75rem;
-    margin-block: 1.75rem 2.75rem;
   }
 
-  .article-heading .eyebrow {
-    justify-content: space-between;
-    flex-wrap: wrap;
+  .standfirst:lang(zh-Hans) {
+    font-size: clamp(1.15rem, 1rem + 0.4vw, 1.375rem);
+    line-height: 1.7;
+    letter-spacing: 0;
   }
 
-  .article-heading {
-    max-inline-size: 49rem;
-  }
-
-  .article-heading h1 {
-    font-size: clamp(2.5rem, 4.5vw, 4.25rem);
-    margin-block: 1.3rem 1.6rem;
-  }
-
-  .article-meta {
+  .byline {
     display: flex;
-    gap: 1rem;
     flex-wrap: wrap;
-    font-size: 0.75rem;
-    color: var(--color-muted);
-    margin-block: 1.75rem 2rem;
+    align-items: center;
+    gap: 0.375rem 1.5rem;
+    margin-block-start: 1.4rem;
+    font-size: 0.875rem;
+    font-weight: 550;
+
+    span {
+      color: var(--color-muted);
+      font-size: 0.8125rem;
+    }
   }
 
-  .missing-translation {
-    padding-block: 0.8rem;
+  .story {
+    container-type: inline-size;
+  }
+
+  .contents {
+    font-size: 0.9rem;
+    margin-block: -1.2rem 1.75rem;
+    border-block-end: 1px solid var(--color-rule);
+    padding-block-end: 0.75rem;
+
+    summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      min-block-size: 2.75rem;
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details[open] svg {
+      rotate: 180deg;
+    }
+
+    ol {
+      list-style: none;
+      padding-block-end: 0.65rem;
+    }
+
+    a {
+      display: block;
+      padding-block: 0.45rem;
+      padding-inline-start: 0.625rem;
+      border-inline-start: 2px solid transparent;
+      overflow-wrap: anywhere;
+      color: var(--color-muted);
+    }
+
+    a:is(:hover, [aria-current]) {
+      color: var(--color-accent);
+    }
+
+    a[aria-current] {
+      font-weight: 600;
+      border-inline-start-color: currentcolor;
+    }
+  }
+
+  @container (inline-size >= 68rem) {
+    .reading-layout {
+      display: grid;
+      grid-template-columns: var(--measure) 13rem;
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    .contents {
+      grid-column: 2;
+      grid-row: 1;
+      position: sticky;
+      inset-block-start: 2rem;
+      margin: -0.625rem 0 0;
+      padding-inline: 0.625rem;
+      max-block-size: calc(100svh - 4rem);
+      overflow: auto;
+      border: none;
+      font-size: 0.825rem;
+    }
+  }
+
+  .afterword {
+    margin-block: 3.5rem 5rem;
     border-block-start: 1px solid var(--color-rule);
-    color: var(--color-muted);
-    font-size: 0.75rem;
-  }
+    padding-block-start: 1.5rem;
 
-  .missing-translation a {
-    text-decoration: underline;
-  }
-
-  .reading-layout {
-    padding-block-start: 2rem;
-  }
-
-  .reading-layout:has(> .toc) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 10rem;
-    gap: 3rem;
-  }
-
-  .reading-layout > .prose {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .toc {
-    grid-column: 2;
-    grid-row: 1;
-    position: sticky;
-    inset-block-start: 2rem;
-    align-self: start;
-    color: var(--color-muted);
-    font-size: 0.85rem;
-    max-block-size: calc(100svh - 4rem);
-    overflow-y: auto;
-    scrollbar-width: thin;
-  }
-
-  .toc summary {
-    cursor: pointer;
-    padding-block: 0.5rem;
-  }
-
-  .toc ol {
-    list-style: none;
-    padding: 0;
-    border-inline-start: 1px solid var(--color-rule);
-  }
-
-  .toc a {
-    display: block;
-    padding-block: 0.5rem;
-    padding-inline: 1rem 0.5rem;
-    border-inline-start: 2px solid transparent;
-  }
-
-  .toc a[aria-current="location"] {
-    border-inline-start-color: var(--color-accent);
-  }
-
-  .toc a:hover,
-  .toc a[aria-current="location"] {
-    color: var(--color-accent);
-  }
-
-  .related-section {
-    margin-block-start: 5rem;
-  }
-
-  @container page (width < 48rem) {
-    .reading-layout:has(> .toc) {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .reading-layout > .prose {
-      grid-row: 2;
-    }
-
-    .toc {
-      grid-column: 1;
-      position: static;
-      padding-block: 0.5rem;
-      max-block-size: none;
-      overflow: visible;
-      border-block: 1px solid var(--color-rule);
+    > .action {
+      margin-block-start: 1rem;
     }
   }
 
-  @media (width < 54rem) {
-    .article-heading h1 {
-      max-inline-size: 17ch;
+  .untranslated {
+    margin-block-end: 1.5rem;
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .contents summary svg {
+      transition: rotate 240ms var(--ease-out);
+    }
+
+    @supports (animation-timeline: view()) {
+      .story {
+        view-timeline: --reading;
+      }
+
+      .story::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 1;
+        pointer-events: none;
+        block-size: 2px;
+        background: var(--vermilion);
+        transform-origin: left;
+        scale: 0 1;
+        animation-name: progress;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --reading;
+        animation-range: contain;
+      }
+
+      @keyframes progress {
+        to {
+          scale: 1;
+        }
+      }
     }
   }
 
-  @media (width < 36rem) {
-    .back-link {
-      margin-block: 1.25rem 1.75rem;
-    }
-
-    .article-heading h1 {
-      font-size: 2.5rem;
+  @media print {
+    .story-head,
+    .reading-layout,
+    .afterword {
+      max-inline-size: none;
+      display: block;
     }
   }
 }

@@ -1,0 +1,71 @@
+@layer components {
+  .cover {
+    display: block;
+    inline-size: 100%;
+    color: var(--vermilion);
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cover .disc {
+      animation: settle 950ms var(--ease-out);
+      transition: rotate 700ms var(--ease-out);
+    }
+
+    .cover path {
+      animation: unfold 850ms var(--ease-out);
+      transition: transform 720ms var(--ease-out);
+    }
+
+    .cover .south {
+      animation-duration: 1.1s;
+    }
+
+    .feature:is(:hover, :focus-visible) .disc,
+    .front:has(.edition-link:is(:hover, :focus-visible)) .disc {
+      rotate: 5deg;
+    }
+
+    .feature:is(:hover, :focus-visible) .cover path,
+    .front:has(.edition-link:is(:hover, :focus-visible)) .cover path {
+      transform: translate(15px, -5px) scaleY(0.95);
+    }
+
+    .front:has(.edition-link:last-child:is(:hover, :focus-visible)) .disc {
+      rotate: -6deg;
+    }
+
+    @supports (animation-timeline: view()) {
+      .feature .cover {
+        view-timeline: --cover;
+      }
+
+      .feature .disc > g {
+        animation-name: roll;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --cover;
+        animation-range: exit;
+      }
+
+      @keyframes roll {
+        to {
+          rotate: 19deg;
+        }
+      }
+    }
+
+    @keyframes settle {
+      from {
+        rotate: -16deg;
+      }
+    }
+
+    @keyframes unfold {
+      from {
+        transform: translate(-36px, -12px) scaleY(0.4);
+      }
+    }
+  }
+}

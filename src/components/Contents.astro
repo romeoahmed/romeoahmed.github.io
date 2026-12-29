@@ -1,0 +1,66 @@
+---
+import type { MarkdownHeading } from "astro";
+import { ChevronDown } from "@lucide/astro";
+import type { Locale } from "../i18n/locales";
+import { messages } from "../i18n/messages";
+
+interface Props {
+  locale: Locale;
+  sections: readonly MarkdownHeading[];
+}
+const { locale, sections } = Astro.props;
+const label = messages[locale].contents;
+---
+
+<aside class="contents" data-pagefind-ignore>
+  <details>
+    <summary>
+      {label}
+      <ChevronDown size={16} />
+    </summary>
+    <nav aria-label={label}>
+      <ol>
+        {sections.map(({ slug, text }) => (
+          <li>
+            <a href={`#${slug}`}>{text}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </details>
+</aside>
+<script>
+  const toc = document.querySelector<HTMLElement>(".contents")!;
+  const disclosure = toc.querySelector("details")!;
+  const links = [...toc.querySelectorAll("a")];
+  const chapters = links.map((link) =>
+    document.getElementById(link.getAttribute("href")!.slice(1))!,
+  );
+  let sticky: boolean | undefined;
+  let active: HTMLAnchorElement | undefined;
+
+  function layout() {
+    const wide = getComputedStyle(toc).position === "sticky";
+    if (sticky !== wide) {
+      disclosure.open = wide;
+      sticky = wide;
+    }
+    locate();
+  }
+
+  function locate() {
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+    const index = chapters.findLastIndex(
+      (heading) => heading.getBoundingClientRect().top <= innerHeight * 0.25,
+    );
+    const current = atEnd ? links.at(-1) : links[index];
+    if (current === active) return;
+    active?.removeAttribute("aria-current");
+    current?.setAttribute("aria-current", "location");
+    active = current;
+  }
+  document.addEventListener("scroll", locate);
+  window.addEventListener("resize", locate);
+  // The summary resizes with text zoom but stays the same size when the list opens.
+  new ResizeObserver(layout).observe(disclosure.querySelector("summary")!);
+</script>

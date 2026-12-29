@@ -1,23 +1,49 @@
 @layer base {
   :root {
-    color-scheme: light;
+    color-scheme: light dark;
 
-    --color-page: oklch(97% 0.008 85deg);
-    --color-surface: oklch(99% 0.006 85deg);
-    --color-text: oklch(27% 0.012 210deg);
-    --color-muted: oklch(49% 0.018 210deg);
-    --color-rule: oklch(85% 0.012 85deg);
-    --color-accent: oklch(44% 0.065 195deg);
+    --color-page: light-dark(oklch(97.5% 0.009 83deg), oklch(16% 0.008 260deg));
+    --color-surface: light-dark(oklch(94.8% 0.011 83deg), oklch(21.5% 0.008 260deg));
+    --color-text: light-dark(oklch(19% 0.009 265deg), oklch(96% 0.009 83deg));
+    --color-muted: light-dark(oklch(45% 0.012 260deg), oklch(74% 0.012 260deg));
+    --color-rule: light-dark(oklch(80% 0.009 83deg), oklch(36% 0.008 260deg));
+    --color-accent: light-dark(oklch(50% 0.19 29deg), oklch(75% 0.16 31deg));
+    --vermilion: light-dark(oklch(63% 0.232 30deg), oklch(69% 0.215 30deg));
+    --edge: max(5.8vw, (100vw - 86rem) / 2);
+    --reading: charter, "Iowan Old Style", cambria, georgia, serif;
+    --measure: 42rem;
+    --ease-out: cubic-bezier(0.18, 0.78, 0.14, 1);
+    --ease-in-out: cubic-bezier(0.55, 0, 0.15, 1);
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
   }
 
   :root[data-theme="dark"] {
     color-scheme: dark;
+  }
 
-    --color-page: oklch(21% 0.012 210deg);
-    --color-surface: oklch(27% 0.015 210deg);
-    --color-text: oklch(89% 0.009 85deg);
-    --color-muted: oklch(71% 0.016 195deg);
-    --color-rule: oklch(35% 0.018 210deg);
-    --color-accent: oklch(76% 0.065 185deg);
+  :root:lang(zh-Hans) {
+    --reading: var(--font-display);
+    --measure: 39.375rem;
+  }
+
+  @media (forced-colors: active) {
+    :root {
+      --color-page: Canvas;
+      --color-surface: Canvas;
+      --color-text: CanvasText;
+      --color-muted: CanvasText;
+      --color-rule: GrayText;
+      --color-accent: LinkText;
+      --vermilion: LinkText;
+    }
+  }
+
+  @media print {
+    :root:root {
+      color-scheme: light;
+    }
   }
 }

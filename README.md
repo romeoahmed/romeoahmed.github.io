@@ -1,40 +1,45 @@
-<img src="public/favicon.svg" alt="Blog mark" width="56" height="56">
+<img src="public/favicon.svg" alt="" width="52" height="52">
 
 # Romeo Ahmed
 
-Keep it simple, stupid.
-
-A personal notebook on code, math, and everyday observations, in English and Simplified Chinese.
+_Keep it simple, stupid._
 
 [Read in English](https://romeoahmed.github.io/en/) · [简体中文](https://romeoahmed.github.io/zh-hans/)
 
-Built with Astro for GitHub Pages. Articles and short notes support searchable text, highlighted code, math, diagrams, and small interactive experiments. Light and dark themes keep the writing clear; motion and a quiet particle field give the site its character.
+A personal blog about programming, mathematics and everyday life. Astro publishes both editions as static HTML on GitHub Pages. You can read the articles, follow the diagrams and switch languages with JavaScript turned off.
 
-## Run locally
+## Work locally
 
-Use pnpm and a Node.js version supported by [package.json](package.json).
+Use Node.js 26 and pnpm.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-For production checks and preview:
+Edit a file in [src/content](src/content). For search and page transitions, run `pnpm build` and then `pnpm preview`. The build creates the Pagefind index.
+
+## Check a change
+
+Install Chromium once, and again when Playwright changes the browser revision.
 
 ```sh
 pnpm exec playwright install --with-deps --no-shell chromium
 pnpm verify
-pnpm preview
 ```
 
-`verify` checks formatting, types, lint, the production build, and tests. Search uses the last built index; rebuild after changing content.
+`pnpm verify` checks formatting, types and lint rules, builds the site and runs both test projects. GitHub Pages publishes that build after a successful run on `main`.
 
-## Documentation
+Run `pnpm test --project=publishing` to check URLs, translations and note links without building the site or installing a browser. After a build, `pnpm test --project=browser` checks reading and search in Chromium.
 
-- [Writing](docs/writing.md): publish, translate, and embed media.
-- [Design](docs/design.md): composition, typography, color, and motion.
-- [Architecture](docs/architecture.md): module boundaries, rendering, and deployment.
+## Guides
 
-## License
+- [Write an article, publish a note or add a translation](docs/writing.md)
+- [Review the typography, artwork and motion](docs/design.md)
+- [Trace a page from source to deployment](docs/architecture.md)
 
-Website text is [CC BY-NC-SA 4.0](licenses/CC-BY-NC-SA-4.0.txt). The project and code examples, inline or fenced, are [MIT](LICENSE). Third-party material retains its own license.
+## Licenses
+
+Website text is licensed under [CC BY-NC-SA 4.0](licenses/CC-BY-NC-SA-4.0.txt). The project code and code examples, including inline snippets, use the [MIT license](LICENSE).
+
+Third-party material retains its own license. See the [notices for fonts, icons and browser scripts](public/third-party-notices.txt).

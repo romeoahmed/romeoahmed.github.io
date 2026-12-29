@@ -1,0 +1,187 @@
+@layer components {
+  html:has(.search-dialog[open]) {
+    overflow: hidden;
+  }
+
+  .search-dialog {
+    inset-block-start: 10dvh;
+    margin-block: 0;
+    inline-size: min(92vw, 42rem);
+    max-block-size: 80dvh;
+    padding: 0 1.5rem;
+    color: var(--color-text);
+    background: var(--color-page);
+    overscroll-behavior: contain;
+    scroll-padding-block: 4.75rem 0.5rem;
+    border-inline-start: 0.22rem solid var(--vermilion);
+
+    &::backdrop {
+      background: rgb(0 0 0 / 55%);
+    }
+
+    font-weight: 400;
+    font-size: 1rem;
+
+    .search-bar [role="alert"] {
+      text-wrap: balance;
+    }
+
+    .search-bar [role="status"] {
+      color: var(--color-muted);
+    }
+
+    [data-pf-suppressed],
+    .pf-error,
+    pagefind-input:not([hidden]) + [role="status"] {
+      display: none;
+    }
+
+    &:has([role="alert"]:not([hidden])) :is([role="status"], pagefind-summary, pagefind-results) {
+      display: none;
+    }
+
+    .search-bar button[command="close"] {
+      margin-inline-start: auto;
+    }
+
+    [data-pf-sr-hidden] {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .search-bar,
+    .pf-input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .search-bar {
+      position: sticky;
+      inset-block-start: 0;
+      background: var(--color-page);
+      padding-block: 0.75rem;
+    }
+
+    pagefind-input,
+    input {
+      flex: 1;
+      min-inline-size: 0;
+    }
+
+    input {
+      min-block-size: 2.75rem;
+      font-size: 1.125rem;
+      border: none;
+      padding: 0;
+      background: none;
+    }
+
+    input::placeholder {
+      color: var(--color-muted);
+    }
+
+    input::-webkit-search-cancel-button {
+      display: none;
+    }
+
+    input:focus-visible {
+      outline: none;
+    }
+
+    .search-bar:focus-within {
+      box-shadow: inset 0 -1.5px var(--color-accent);
+    }
+
+    button {
+      min-block-size: 2.75rem;
+      min-inline-size: 2.75rem;
+    }
+
+    button svg {
+      margin-inline: auto;
+    }
+
+    .pf-input-clear,
+    .pf-summary {
+      font-size: 0.875rem;
+      color: var(--color-muted);
+    }
+
+    .pf-summary:not(:empty) {
+      padding-block: 1.25rem;
+      overflow-wrap: anywhere;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    .pf-result {
+      padding-block: 1.5rem;
+      border-block-start: 1px solid var(--color-rule);
+    }
+
+    .pf-result-link {
+      font-size: 1.375rem;
+      font-weight: 590;
+      letter-spacing: -0.012em;
+      overflow-wrap: anywhere;
+    }
+
+    .pf-result-excerpt {
+      margin-block-start: 0.5rem;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+
+    .pf-heading-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.5rem;
+      margin-block-start: 1rem;
+    }
+
+    .pf-heading-excerpt {
+      display: none;
+    }
+
+    .pf-heading-link {
+      display: inline-block;
+      padding-block: 0.3rem;
+      font-size: 0.925rem;
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+
+    mark {
+      color: var(--color-accent);
+      background: transparent;
+      font-weight: 620;
+    }
+  }
+
+  @container page (width < 36rem) {
+    .search-dialog {
+      inset-block-start: 4dvh;
+      max-block-size: 90dvh;
+      max-inline-size: none;
+      padding-inline: min(0.8rem, 4vw);
+    }
+
+    .search-dialog button {
+      min-inline-size: 44px;
+    }
+
+    .search-dialog input {
+      font-size: 1rem;
+    }
+
+    .search-dialog :is(.search-bar, .pf-input-wrapper) {
+      gap: min(0.42rem, 2vw);
+    }
+  }
+}

@@ -1,61 +1,94 @@
 ---
-import "../../styles/home.css";
 import type { InferGetStaticPropsType } from "astro";
-import { ArrowDown } from "@lucide/astro";
-import Page from "../../layouts/Page.astro";
-import ParticleField from "../../components/particles/ParticleField.astro";
+import { ArrowRight, ArrowUpRight } from "@lucide/astro";
+import Cover from "../../components/artwork/Cover.astro";
 import PostList from "../../components/PostList.astro";
-import { localePaths, locales } from "../../i18n/locales";
+import { dateLabel, editions, localePaths } from "../../i18n/locales";
 import { messages } from "../../i18n/messages";
-import { getPosts } from "../../publication/collections";
-import { tagLabel, topicUrl } from "../../i18n/tags";
-import { tags } from "../../publication/entries";
+import Page from "../../layouts/Page.astro";
+import { getNotes, getPosts } from "../../publishing/collections";
+import { noteUrl, postUrl } from "../../publishing/entries";
+import { tags } from "../../publishing/schema";
+import { site } from "../../site";
+import "../../styles/home.css";
+
 export const getStaticPaths = localePaths;
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { locale } = Astro.props;
 const t = messages[locale];
-const posts = await getPosts(locale);
-const topics = tags.filter((tag) =>
-  posts.some((post) => post.data.tags.includes(tag)),
-);
+const [posts, notes] = await Promise.all([getPosts(locale), getNotes(locale)]);
+const [latest, ...earlier] = posts;
+const topics = tags.filter((tag) => posts.some((post) => post.data.tags.includes(tag)));
 ---
 
-<Page
-  locale={locale}
-  alternates={locales.map((locale) => ({ locale, url: `/${locale}/` }))}
->
-  <section class="home-hero">
-    <div class="hero-copy">
-      <p class="eyebrow" data-reveal>
-        {t.introduction}
-      </p>
-      <h1 data-reveal>
-        {t.headline.split("\n").map((line) => (
-          <span class="hero-line">{line}</span>
+<Page locale={locale} title={t.writing} alternates={editions()}>
+  {latest ? (
+    <a id="writing" class="feature" href={postUrl(latest)}>
+      <div class="feature-copy">
+        <div class="caption">
+          <span>{t.latest}</span>
+          <time datetime={latest.data.publishedAt.toISOString()}>
+            {dateLabel(latest.data.publishedAt, locale)}
+          </time>
+          {latest.data.sample && <span class="sample">{t.sample}</span>}
+        </div>
+        <h1>
+          <span data-story={latest.data.slug}>{latest.data.title}</span>
+        </h1>
+        <p>{latest.data.description}</p>
+        <span class="action">
+          {t.read}
+          <ArrowRight size={20} />
+        </span>
+      </div>
+      <Cover />
+    </a>
+  ) : (
+    <section id="writing" class="feature">
+      <div class="feature-copy">
+        <h1 lang="en">{site.author}</h1>
+        <p>{t.empty}</p>
+      </div>
+      <Cover />
+    </section>
+  )}
+  {earlier.length > 0 && (
+    <section>
+      <h2 class="section-label">{t.earlier}</h2>
+      <PostList posts={earlier} />
+    </section>
+  )}
+  {notes.length > 0 && (
+    <section class="recent-notes">
+      <h2 class="section-label">
+        <a href={`/${locale}/notes/`}>
+          {t.notes} <ArrowUpRight size={18} />
+        </a>
+      </h2>
+      <ul>
+        {notes.slice(0, 3).map((note) => (
+          <li>
+            <a href={noteUrl(note)}>
+              <div class="caption">
+                <time datetime={note.data.publishedAt.toISOString()}>
+                  {dateLabel(note.data.publishedAt, locale)}
+                </time>
+                {note.data.sample && <span class="sample">{t.sample}</span>}
+              </div>
+              <h3>{note.data.title}</h3>
+              <p>{note.data.description}</p>
+            </a>
+          </li>
         ))}
-      </h1>
-      <p class="hero-intro" data-reveal>
-        {t.intro}
-      </p>
-      <a class="text-link hero-link" href="#writing" data-reveal>
-        {t.recent}
-        <ArrowDown class="text-link-arrow" />
-      </a>
-    </div>
-    <ParticleField />
-  </section>
-  <section id="writing">
-    <header class="section-heading">
-      <h2>{t.recent}</h2>
-      <span class="section-count">{t.postCount(posts.length)}</span>
-    </header>
-    {topics.length > 0 && (
-      <nav class="topic-links" aria-label={t.topics}>
-        {topics.map((tag) => (
-          <a href={topicUrl(tag, locale)}>{tagLabel(tag, locale)}</a>
-        ))}
-      </nav>
-    )}
-    <PostList posts={posts} locale={locale} />
-  </section>
+      </ul>
+    </section>
+  )}
+  {topics.length > 0 && (
+    <nav class="topics" aria-label={t.topics}>
+      <span class="section-label">{t.topics}</span>
+      {topics.map((tag) => (
+        <a href={`/${locale}/topics/${tag}/`}>{t.tags[tag]}</a>
+      ))}
+    </nav>
+  )}
 </Page>

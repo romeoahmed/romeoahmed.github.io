@@ -1,13 +1,15 @@
 ---
-import stixStyles from "temml/dist/Temml-STIX2.css?raw";
-import { Font } from "astro:assets";
-
-// Keep Temml's STIX layout rules; Astro supplies the font face.
-const styles = stixStyles.replace(/@font-face\s*\{[^}]*\}/, "");
+import styles from "temml/dist/Temml-Local.css?url";
 ---
 
-<Font cssVariable="--font-math" />
-<style
-  is:inline
-  set:html={`@layer vendor { ${styles} math { font-family: var(--font-math); } }`}
-></style>
+<link rel="stylesheet" href={styles} />
+<script>
+  const article = document.querySelector("main");
+  if (article?.querySelector(".tml-ref")) {
+    const { default: temml } = await import("temml/dist/temmlPostProcess.js");
+    temml.postProcess(article);
+    for (const reference of article.querySelectorAll(".tml-ref")) {
+      reference.setAttribute("aria-label", reference.textContent);
+    }
+  }
+</script>

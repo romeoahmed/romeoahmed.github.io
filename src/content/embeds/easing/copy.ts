@@ -1,24 +1,22 @@
 export const copy = {
   en: {
-    timeProgress: "Elapsed time (%)",
-    easingValue: "Ease-out progress",
+    controls: "Compare linear motion and ease-out",
+    time: "Time elapsed",
+    distance: "Ease-out distance",
     linear: "Linear",
     easeOut: "Ease-out",
-    playMotion: "Play both",
-    easingDescription:
-      "Both markers take 720 ms to cross the track. Play them together, or use the slider to look at a single moment.",
-    easingStatic:
-      "At halfway through the time, the linear marker has travelled 50% of the distance; the eased marker, 87.5%.",
+    play: "Play both",
+    caption:
+      "The graph plots distance against time. After 360 of 720 ms, the linear marker is halfway there. The other has already covered 87.5% of the track.",
   },
   "zh-hans": {
-    timeProgress: "经过的时间（%）",
-    easingValue: "缓出进度",
+    controls: "对比匀速和缓出运动",
+    time: "已用时间",
+    distance: "缓出方块已走",
     linear: "匀速",
     easeOut: "缓出",
-    playMotion: "播放对比",
-    easingDescription:
-      "两个方块都用 720 毫秒走完轨道。一起播放，看它们如何抵达；也可以拖动滑块，停在某一刻。",
-    easingStatic:
-      "时间过半时，匀速方块走完了 50% 的路程，缓出方块走完了 87.5%。",
+    play: "播放对比",
+    caption:
+      "横轴是时间，纵轴是路程。全程共 720 毫秒。到第 360 毫秒，匀速方块走了一半，缓出方块已经走了 87.5%。",
   },
 } as const;

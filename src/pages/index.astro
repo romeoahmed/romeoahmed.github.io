@@ -1,72 +1,31 @@
 ---
-import "../styles/home.css";
-import Page from "../layouts/Page.astro";
-import { ArrowRight, ArrowUpRight } from "@lucide/astro";
-import ParticleField from "../components/particles/ParticleField.astro";
-import { locales, localeInfo } from "../i18n/locales";
-import { getPosts } from "../publication/collections";
-import { postUrl } from "../publication/entries";
-import { messages } from "../i18n/messages";
-const posts = await getPosts();
+import EditionLinks from "../components/EditionLinks.astro";
+import Cover from "../components/artwork/Cover.astro";
+import Mark from "../components/artwork/Mark.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import { editions } from "../i18n/locales";
+import Document from "../layouts/Document.astro";
+import { site } from "../site";
+import "../styles/cover-page.css";
 ---
 
-<Page alternates={locales.map((locale) => ({ locale, url: `/${locale}/` }))}>
-  <section class="home-hero root-hero">
-    <div class="hero-copy">
-      <p class="eyebrow" data-reveal>
-        {messages.en.introduction}
-      </p>
-      <h1 data-reveal>
-        Keep it simple,
-        <br />
-        <span class="soft-text">stupid.</span>
-      </h1>
-      <p class="hero-intro" data-reveal>
-        {messages.en.intro}
-      </p>
-      <p class="root-chinese" lang="zh-Hans" data-reveal>
-        {messages["zh-hans"].intro}
-      </p>
-    </div>
-    <ParticleField />
-  </section>
-  <section>
-    <header class="section-heading">
-      <h2>
-        {messages.en.chooseEdition}{" "}
-        <span class="edition-subtitle" lang="zh-Hans">
-          {messages["zh-hans"].chooseEdition}
-        </span>
-      </h2>
+<Document alternates={editions()}>
+  <main class="front page-width">
+    <header>
+      <Mark />
+      <ThemeToggle locale="en" />
     </header>
-    <div class="edition-grid">
-      {locales.map((locale) => {
-        const latest = posts.find((post) => post.data.locale === locale);
-        return (
-          <article
-            lang={localeInfo[locale].tag}
-            class="edition-card"
-            data-reveal
-          >
-            <h3>
-              <a href={`/${locale}/`}>
-                {localeInfo[locale].label}
-                <ArrowUpRight class="edition-arrow" />
-              </a>
-            </h3>
-            <p>{messages[locale].editionIntro}</p>
-            {latest && (
-              <a class="edition-recent" href={postUrl(latest)}>
-                <span class="edition-recent-label">
-                  {messages[locale].latestEssay}
-                </span>
-                {latest.data.title}
-                <ArrowRight />
-              </a>
-            )}
-          </article>
-        );
-      })}
+    <div class="signature">
+      <div>
+        <h1>
+          Romeo
+          <br />
+          Ahmed
+        </h1>
+        <p>{site.motto}</p>
+      </div>
+      <Cover />
     </div>
-  </section>
-</Page>
+    <EditionLinks />
+  </main>
+</Document>

@@ -1,11 +1,8 @@
 ---
-translationKey: shape-pause
-locale: en
 title: "The shape of a pause"
-description: "Two markers cross the same distance. The difference is in how they arrive."
+description: "Two markers travel the same distance in the same time. Watch how they stop."
 slug: the-shape-of-a-pause
 publishedAt: "2026-09-06"
-license: CC-BY-NC-SA-4.0
 sample: true
 tags: [mathematics, interaction]
 ---
@@ -18,9 +15,9 @@ The destination is right. The arrival feels wrong.
 
 ## Time is not distance
 
-Let $t \in [0,1]$ be the fraction of elapsed time, and $f(t)$ the fraction of distance travelled. With linear motion, $f(t)=t$: halfway through the time, the marker is halfway there.
+Let $t \in [0,1]$ be the fraction of elapsed time, and $f(t)$ the fraction of distance travelled. With $f(t)=t$ the marker moves at a constant speed. Half the time buys you half the distance.
 
-A cubic ease-out curve covers the ground differently:
+Now try a cubic ease-out curve.
 
 $$
 \begin{equation}
@@ -28,39 +25,49 @@ f(t) = 1 - (1-t)^3 \label{ease}
 \end{equation}
 $$
 
-At $t=0.5$, equation $\eqref{ease}$ gives $f(t)=0.875$. The marker has travelled 87.5% of the distance. It spends the second half of its time on the short stretch that remains.
+Substitute $t=0.5$ into [the cubic](#ease) and you get 0.875. Halfway through the animation, the marker has already covered 87.5% of the distance. The short stretch that remains takes just as long.
 
 <EasingExperiment />
 
 ## Look at the last few moments
 
-The derivative describes the pace along the way:
+Differentiate the position function to see how quickly the marker moves.
 
 $$
-f'(t)=3(1-t)^2, \qquad f'(0)=3, \qquad f'(1)=0.
+f'(t)=3(1-t)^2.
 $$
 
-The curve begins quickly and slows to zero. A small response to a click may suit that quick start. A large title crossing the page may need a gentler departure as well.
+The initial speed $f'(0)=3$ is three times the average. At the end, $f'(1)=0$ and the marker comes to rest. A small response to a click may suit that quick start. A large title crossing the page may need a gentler departure as well.
 
-The area under each position curve tells us something else:
+There’s another way to compare the journeys. Look at the area under each curve.
 
 $$
-\int_0^1 t\,dt = \frac{1}{2}, \qquad
+\int_0^1 t\,dt = \frac{1}{2}, \quad
 \int_0^1 f(t)\,dt = \frac{3}{4}.
 $$
 
-Over this unit interval, the areas are also the average positions. The eased marker's average is farther along the track: it gets close to the end early, then takes its time arriving.
+Because the time interval has length one, each area gives the marker’s average position. Freeze the animation at a random instant. On average, the first marker will be halfway along the track and the second will be three quarters of the way there.
 
 <details>
   <summary>A closer look at the integral</summary>
 
-Expand the cubic: $1-(1-t)^3=3t-3t^2+t^3$. Integrating each term from zero to one gives $3/2-1+1/4=3/4$.
+Expanding the cubic gives
+
+$$
+1-(1-t)^3=3t-3t^2+t^3.
+$$
+
+Integrate each term from zero to one and add the results.
+
+$$
+\frac{3}{2}-1+\frac{1}{4}=\frac{3}{4}.
+$$
 
 </details>
 
 ## Keep the path separate
 
-The curve can supply a weight between two positions:
+Use the value of the curve to interpolate between two positions.
 
 $$
 \mathbf{p}(t) = \bigl(1-f(t)\bigr)\mathbf{p}_0 + f(t)\mathbf{p}_1.
@@ -71,8 +78,9 @@ Apply it to each coordinate, and the same pace works along any straight path.
 ```ts title="position.ts" {4}
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
-const position = (start: number, end: number, t: number) =>
-  start + (end - start) * easeOut(t);
+function position(start: number, end: number, t: number) {
+  return start + (end - start) * easeOut(t);
+}
 ```
 
 Distance still changes the feeling. A small nudge and a journey across half the screen cannot share a duration without moving at very different speeds. Judge the curve where it will be used, at the size it will appear.
@@ -81,15 +89,15 @@ Distance still changes the feeling. A small nudge and a journey across half the 
 
 The reader may click again before the marker arrives. Continue from its present position toward the new target. Jumping back to the start would break the very continuity the animation was meant to provide.
 
-```mermaid
-flowchart LR
+```mermaid Follow the loop. The destination changes while the marker is still moving.
+flowchart TB
   accTitle: Changing direction before arrival
   accDescr: Input sets a target. Movement continues from the current position and stops on arrival. New input can change the target along the way.
-  A[Input] --> B[Set target]
+  A[/New input/] --> B[Set target]
   B --> C[Move from current position]
   C --> D[Draw the change]
-  D --> E[Rest]
-  C -->|New input| B
+  D --> E((Rest))
+  C --> A
 ```
 
 When the reader asks for less motion, remove the travel. When the picture stops changing, stop drawing. A pause should be allowed to remain a pause.

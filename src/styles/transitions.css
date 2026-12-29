@@ -1,0 +1,194 @@
+[data-story] {
+  display: block;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  view-transition-class: story;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  html:has(:target:not(main)) {
+    scroll-behavior: smooth;
+  }
+
+  ::view-transition {
+    background: var(--color-page);
+  }
+
+  :active-view-transition-type(at-top) .masthead {
+    view-transition-name: masthead;
+  }
+
+  /* In a single column the moving disc would cross the text above it. */
+  @container page (width >= 43rem) {
+    :active-view-transition-type(at-top) .cover {
+      view-transition-name: cover;
+    }
+  }
+
+  ::view-transition-group(masthead) {
+    animation-duration: 180ms;
+  }
+
+  ::view-transition-group(cover) {
+    animation-duration: 600ms;
+    animation-timing-function: var(--ease-in-out);
+  }
+
+  /* The moving edge follows the cut through the disc. */
+  ::view-transition-old(cover) {
+    animation: none;
+  }
+
+  ::view-transition-new(cover) {
+    --cut: calc(-100% * tan(30deg));
+
+    mix-blend-mode: normal;
+    background: var(--color-page);
+    animation: sweep 430ms 145ms var(--ease-in-out) both;
+  }
+
+  @keyframes sweep {
+    from {
+      clip-path: polygon(0 0, 100% var(--cut), 100% var(--cut), 0 var(--cut));
+    }
+
+    to {
+      clip-path: polygon(0 calc(100% - var(--cut)), 100% 100%, 100% var(--cut), 0 var(--cut));
+    }
+  }
+
+  ::view-transition-old(cover):only-child,
+  ::view-transition-old(masthead):only-child,
+  ::view-transition-old(root) {
+    animation: fade-out 125ms ease-in both;
+  }
+
+  ::view-transition-new(cover):only-child {
+    background: none;
+  }
+
+  ::view-transition-new(cover):only-child,
+  ::view-transition-new(masthead):only-child,
+  ::view-transition-new(root) {
+    animation: arrive 300ms 125ms var(--ease-out) both;
+  }
+
+  :active-view-transition-type(theme)::view-transition-old(root) {
+    animation: none;
+  }
+
+  :active-view-transition-type(theme)::view-transition-new(root) {
+    --cut: calc(-100vw * tan(30deg));
+
+    mix-blend-mode: normal;
+    animation: sweep 380ms var(--ease-in-out) both;
+  }
+
+  :active-view-transition-type(story)::view-transition-new(root),
+  :active-view-transition-type(story)::view-transition-new(cover):only-child {
+    animation-delay: 340ms;
+    animation-duration: 160ms;
+  }
+
+  ::view-transition-group(.story) {
+    animation-duration: 425ms;
+    animation-timing-function: var(--ease-in-out);
+  }
+
+  ::view-transition-old(.story),
+  ::view-transition-new(.story) {
+    block-size: 100%;
+    inline-size: 100%;
+    object-fit: contain;
+    object-position: left top;
+    mix-blend-mode: normal;
+  }
+
+  /* Keep the first line anchored and switch wrapping halfway through the travel. */
+  ::view-transition-old(.story) {
+    animation: fade-out 160ms step-end both;
+  }
+
+  ::view-transition-new(.story) {
+    animation: fade-in 160ms step-end both;
+  }
+
+  ::view-transition-old(.story):only-child {
+    animation: fade-out 125ms ease-in both;
+  }
+
+  ::view-transition-new(.story):only-child {
+    animation: arrive 250ms 100ms var(--ease-out) both;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      translate: 0 0.55rem;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+      translate: 0 -0.4rem;
+    }
+  }
+
+  @supports (interpolate-size: allow-keywords) {
+    details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      overflow-clip-margin: 0.5rem;
+      transition:
+        block-size 250ms var(--ease-out),
+        content-visibility 250ms allow-discrete;
+    }
+
+    details[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  .appearance :popover-open,
+  .search-dialog[open] {
+    animation: appear 190ms var(--ease-out);
+  }
+
+  .identity .mark {
+    transition: rotate 440ms var(--ease-out);
+  }
+
+  .identity:is(:hover, :focus-visible) .mark {
+    rotate: -30deg;
+  }
+
+  :is(.index-link, .edition-link, .action) svg {
+    transition: translate 300ms var(--ease-out);
+  }
+
+  :is(.index-link, .edition-link):is(:hover, :focus-visible) svg {
+    translate: 0.18em -0.18em;
+  }
+
+  :is(.feature, .action):is(:hover, :focus-visible) .lucide-arrow-right {
+    translate: 0.3em;
+  }
+
+  .action:is(:hover, :focus-visible) .lucide-arrow-left {
+    translate: -0.3em;
+  }
+}

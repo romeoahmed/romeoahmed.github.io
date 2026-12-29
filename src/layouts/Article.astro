@@ -1,121 +1,97 @@
 ---
-import "../styles/article.css";
-import type { CollectionEntry } from "astro:content";
 import type { MarkdownHeading } from "astro";
-import Page from "./Page.astro";
-import PostList from "../components/PostList.astro";
-import License from "../components/License.astro";
 import { ArrowLeft, ArrowRight } from "@lucide/astro";
-import { localeInfo, dateLabel } from "../i18n/locales";
-import { tagLabel, topicUrl } from "../i18n/tags";
+import Contents from "../components/Contents.astro";
+import License from "../components/License.astro";
+import PostList from "../components/PostList.astro";
+import Prose from "../components/Prose.astro";
+import { dateLabel, localeInfo } from "../i18n/locales";
 import { messages } from "../i18n/messages";
-import { getPosts } from "../publication/collections";
-import {
-  counterpart,
-  postUrl,
-  readingMinutes,
-  relatedPosts,
-} from "../publication/entries";
+import { postUrl, type Post } from "../publishing/entries";
 import { site } from "../site";
+import Page from "./Page.astro";
+import "../styles/article.css";
+
 interface Props {
-  post: CollectionEntry<"posts">;
+  post: Post;
+  translation: Post | undefined;
+  more: readonly Post[];
   headings: readonly MarkdownHeading[];
+  hasMath: boolean;
 }
-const { post, headings } = Astro.props;
-const locale = post.data.locale;
+
+const { post, translation, more, headings, hasMath } = Astro.props;
+const { locale, data } = post;
 const t = messages[locale];
-const posts = await getPosts();
-const translation = counterpart(post, posts, localeInfo[locale].other);
+const alternates = (translation ? [post, translation] : [post]).map((item) => ({
+  locale: item.locale,
+  url: postUrl(item),
+}));
 const sections = headings.filter(
-  ({ depth, slug }) => depth === 2 && slug !== "footnote-label",
+  ({ depth, slug, text }) => depth === 2 && slug && text && !slug.startsWith("site:"),
 );
-const related = relatedPosts(post, posts);
-const alternates = [post, translation]
-  .filter((entry) => entry !== undefined)
-  .map((entry) => ({ locale: entry.data.locale, url: postUrl(entry) }));
 ---
 
 <Page
   locale={locale}
-  title={`${post.data.title} — ${site.author}`}
-  description={post.data.description}
+  article={post}
+  title={data.title}
+  description={data.description}
   alternates={alternates}
-  languageUrl={translation ? postUrl(translation) : undefined}
-  missingTranslation={!translation}
-  article={post.data}
+  hasMath={hasMath}
 >
-  <article data-pagefind-body>
-    <a class="back-link" href={`/${locale}/`} data-pagefind-ignore>
-      <ArrowLeft />
-      {t.back}
-    </a>
-    <header class="article-heading">
-      <div class="eyebrow" data-pagefind-ignore>
-        <span class="topic-links">
-          {post.data.tags.map((tag) => (
-            <a href={topicUrl(tag, locale)}>{tagLabel(tag, locale)}</a>
-          ))}
-          {post.data.sample && <span>{t.sample}</span>}
-        </span>
-        <span>{t.readingTime(readingMinutes(post.body ?? ""))}</span>
+  <article class="story" data-pagefind-body>
+    <header class="story-head">
+      <div class="caption" data-pagefind-ignore>
+        <time datetime={data.publishedAt.toISOString()}>{dateLabel(data.publishedAt, locale)}</time>
+        {data.tags.map((tag) => (
+          <a href={`/${locale}/topics/${tag}/`}>{t.tags[tag]}</a>
+        ))}
+        {data.sample && <span class="sample">{t.sample}</span>}
       </div>
-      <h1>
-        <span class="post-title" data-title-key={post.id}>
-          {post.data.title}
-        </span>
+      <h1 class="header-title" data-pagefind-meta="title">
+        <span data-story={data.slug}>{data.title}</span>
       </h1>
-      <p class="lead">{post.data.description}</p>
-      <div class="article-meta" data-pagefind-ignore>
-        <span>{site.author}</span>
-        <span aria-hidden="true">/</span>
-        <time datetime={post.data.publishedAt.toISOString()}>
-          {dateLabel(post.data.publishedAt, locale)}
-        </time>
-        {post.data.updatedAt && (
+      <p class="standfirst">{data.description}</p>
+      <div class="byline" data-pagefind-ignore>
+        <a href={`/${locale}/about/`} lang="en" rel="author">
+          {site.author}
+        </a>
+        {data.updatedAt && (
           <span>
             {t.updated}{" "}
-            <time datetime={post.data.updatedAt.toISOString()}>
-              {dateLabel(post.data.updatedAt, locale)}
-            </time>
+            <time datetime={data.updatedAt.toISOString()}>{dateLabel(data.updatedAt, locale)}</time>
           </span>
         )}
       </div>
     </header>
+    <div class="reading-layout">
+      {sections.length > 1 && <Contents locale={locale} sections={sections} />}
+      <Prose>
+        <slot />
+      </Prose>
+    </div>
+  </article>
+  <footer class="afterword">
     {!translation && (
-      <p class="missing-translation" data-pagefind-ignore>
+      <p id="site:untranslated" class="untranslated">
         {t.unavailable}{" "}
-        <a href={`/${localeInfo[locale].other}/`}>
-          {t.otherArchive} <ArrowRight />
+        <a class="action" href={`/${localeInfo[locale].other}/`}>
+          {t.otherArchive} <ArrowRight size={16} />
         </a>
       </p>
     )}
-    <div class="reading-layout">
-      {sections.length > 1 && (
-        <details class="toc" open data-pagefind-ignore>
-          <summary>{t.contents}</summary>
-          <nav aria-label={t.contents}>
-            <ol>
-              {sections.map((heading) => (
-                <li>
-                  <a href={`#${heading.slug}`}>{heading.text}</a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        </details>
-      )}
-      <div class="prose">
-        <slot />
-      </div>
-    </div>
-    <License locale={locale} license={post.data.license} />
-  </article>
-  {related.length > 0 && (
-    <section class="related-section">
-      <header class="section-heading">
-        <h2>{t.related}</h2>
-      </header>
-      <PostList posts={related} locale={locale} />
-    </section>
+    <License locale={locale} />
+    <a class="action" href={`/${locale}/`}>
+      <ArrowLeft size={18} /> {t.allWriting}
+    </a>
+  </footer>
+  {more.length > 0 && (
+    <aside aria-labelledby="site:read-next">
+      <h2 id="site:read-next" class="section-label">
+        {t.related}
+      </h2>
+      <PostList posts={more} />
+    </aside>
   )}
 </Page>

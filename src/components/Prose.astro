@@ -1,0 +1,22 @@
+---
+import "../styles/prose.css";
+---
+
+<div class="prose">
+  <slot />
+</div>
+
+<script>
+  // Expressive Code manages its own tab stops.
+  const overflow = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      if (target.scrollWidth > target.clientWidth) target.setAttribute("tabindex", "0");
+      else target.removeAttribute("tabindex");
+    }
+  });
+  for (const block of document.querySelectorAll(
+    ".prose > pre, .prose :is(table, .math-display, .diagram)",
+  )) {
+    overflow.observe(block);
+  }
+</script>

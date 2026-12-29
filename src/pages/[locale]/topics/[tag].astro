@@ -1,25 +1,22 @@
 ---
 import type { InferGetStaticPropsType } from "astro";
 import { ArrowLeft } from "@lucide/astro";
-import { site } from "../../../site";
-import Page from "../../../layouts/Page.astro";
 import PostList from "../../../components/PostList.astro";
-import { getPosts } from "../../../publication/collections";
-import { localeInfo } from "../../../i18n/locales";
-import { tagLabel, topicUrl } from "../../../i18n/tags";
 import { messages } from "../../../i18n/messages";
-import { tags } from "../../../publication/entries";
+import Page from "../../../layouts/Page.astro";
+import { getPosts } from "../../../publishing/collections";
+import { tags } from "../../../publishing/schema";
 
 export async function getStaticPaths() {
   const posts = await getPosts();
   return tags.flatMap((tag) => {
     const editions = Map.groupBy(
       posts.filter((post) => post.data.tags.includes(tag)),
-      (post) => post.data.locale,
+      (post) => post.locale,
     );
     const alternates = Array.from(editions.keys(), (locale) => ({
       locale,
-      url: topicUrl(tag, locale),
+      url: `/${locale}/topics/${tag}/`,
     }));
     return Array.from(editions, ([locale, posts]) => ({
       params: { locale, tag },
@@ -30,27 +27,13 @@ export async function getStaticPaths() {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { locale, tag, posts, alternates } = Astro.props;
 const t = messages[locale];
-const title = tagLabel(tag, locale);
+const title = t.tags[tag];
 ---
 
-<Page
-  locale={locale}
-  title={`${title} — ${site.author}`}
-  description={t.topicIntro(title)}
-  alternates={alternates}
-  languageUrl={
-    alternates.find((entry) => entry.locale === localeInfo[locale].other)?.url
-  }
->
-  <header class="page-heading">
-    <a class="text-link" href={`/${locale}/#writing`}>
-      <ArrowLeft />
-      {t.allWriting}
-    </a>
-    <h1 data-reveal>{title}</h1>
-    <p class="lead" data-reveal>
-      {t.topicIntro(title)}
-    </p>
-  </header>
-  <PostList posts={posts} locale={locale} heading="h2" />
+<Page locale={locale} title={title} alternates={alternates}>
+  <h1 class="page-title">{title}</h1>
+  <PostList posts={posts} heading="h2" />
+  <a class="action" href={`/${locale}/`}>
+    <ArrowLeft size={18} /> {t.allWriting}
+  </a>
 </Page>

@@ -1,9 +1,7 @@
 @layer reset, vendor, base, components, utilities;
 
 @import url("./tokens.css");
-@import url("./prose.css");
-@import url("./shell.css");
-@import url("./post-list.css");
+@import url("./transitions.css");
 
 @layer reset {
   *,
@@ -16,257 +14,236 @@
   h1,
   h2,
   h3,
+  h4,
   p,
-  figure {
+  ul,
+  ol,
+  figure,
+  blockquote,
+  pre,
+  fieldset {
     margin: 0;
+  }
+
+  ul,
+  ol,
+  fieldset {
+    padding: 0;
+  }
+
+  fieldset,
+  button,
+  dialog {
+    border: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
   }
 
   button,
   input {
     font: inherit;
+    color: inherit;
   }
 
   button {
-    color: inherit;
+    padding: 0;
+    background: none;
+  }
+
+  button,
+  summary {
+    cursor: pointer;
   }
 
   img,
   svg {
-    vertical-align: middle;
+    display: block;
   }
 
   img {
     max-inline-size: 100%;
     block-size: auto;
   }
+
+  svg {
+    flex: none;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
 }
 
 @layer base {
-  .lucide {
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-    stroke-width: 1.5;
-  }
-
   html {
     background: var(--color-page);
-    scroll-padding-block-start: 2rem;
-    scrollbar-gutter: stable;
-  }
-
-  html:has(dialog:modal) {
-    overflow: hidden;
+    color: var(--color-text);
+    accent-color: var(--color-accent);
+    font: 100%/1.5 var(--font-display);
+    font-optical-sizing: auto;
+    text-size-adjust: 100%;
+    scroll-padding-block-start: 1.5rem;
   }
 
   body {
-    color: var(--color-text);
-    font: 1rem/1.6 var(--font-prose);
-  }
-
-  a {
-    color: inherit;
-    text-decoration: none;
-    text-underline-offset: 0.22em;
-    text-decoration-thickness: from-font;
-  }
-
-  button {
-    cursor: pointer;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 5px;
-  }
-
-  ::selection {
-    background: color-mix(in oklch, var(--color-accent) 22%, transparent);
-  }
-
-  h1,
-  h2,
-  h3 {
-    font-weight: 500;
-    line-height: 1.16;
-    text-wrap: balance;
-  }
-
-  h1 {
-    font-size: clamp(2.6rem, 4.5vw, 4.5rem);
-    letter-spacing: -0.055em;
-  }
-
-  h1:lang(zh-Hans) {
-    letter-spacing: -0.025em;
-    line-height: 1.3;
-  }
-
-  h2 {
-    font-size: 1.2rem;
-  }
-
-  h3 {
-    font-size: 1.75rem;
+    container: page / inline-size;
+    min-block-size: 100svh;
+    display: flex;
+    flex-direction: column;
   }
 
   main {
-    min-inline-size: 0;
+    flex: 1;
   }
 
   main:focus {
     outline: none;
   }
 
-  .soft-text {
-    color: var(--color-muted);
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    line-height: 1.16;
+    font-weight: 650;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  :is(h1, h2, h3, h4):lang(zh-Hans) {
+    letter-spacing: -0.012em;
+    line-height: 1.32;
+    line-break: strict;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :is(a, button):hover {
+    color: var(--color-accent);
+
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      transition:
+        color 180ms,
+        background-color 180ms;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 0.35rem;
+  }
+
+  ::selection {
+    color: var(--color-page);
+    background: var(--color-accent);
+  }
+
+  .page-width {
+    inline-size: calc(100% - 2 * var(--edge));
+    margin-inline: auto;
+  }
+
+  .mark {
+    color: var(--vermilion);
   }
 }
 
-@layer utilities {
-  [hidden] {
-    display: none;
-  }
-}
-
-::view-transition {
-  pointer-events: none;
-}
-
-::view-transition-group(article-title) {
-  z-index: 1;
-  animation-duration: 720ms;
-  animation-timing-function: cubic-bezier(0.34, 0, 0.16, 1);
-}
-
-::view-transition-old(article-title),
-::view-transition-new(article-title) {
-  block-size: 100%;
-  object-fit: contain;
-  object-position: left center;
-  mix-blend-mode: normal;
-}
-
-::view-transition-old(article-title) {
-  animation: title-out 120ms linear both;
-}
-
-::view-transition-new(article-title) {
-  animation: title-in 120ms linear both;
-}
-
-@keyframes title-out {
-  from {
-    opacity: 1;
+@layer components {
+  .appearance > button {
+    anchor-name: --appearance;
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: var(--tool-size, 2.75rem);
+    block-size: 2.75rem;
   }
 
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes title-in {
-  from {
-    opacity: 0;
+  .appearance svg {
+    grid-area: 1 / 1;
   }
 
-  to {
-    opacity: 1;
-  }
-}
-
-:root[data-title-transition]::view-transition-new(root) {
-  animation-duration: 400ms;
-  animation-delay: 320ms;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  mix-blend-mode: normal;
-}
-
-@keyframes page-leave {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes page-enter {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
+  :root:not([data-theme]) .appearance button :is(.light, .dark),
+  [data-theme="light"] .appearance button :is(.dark, .system),
+  [data-theme="dark"] .appearance button :is(.light, .system) {
+    visibility: hidden;
   }
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes page-return {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
+  .appearance > button:focus-visible,
+  .search-trigger:focus-visible {
+    outline-offset: -2px;
   }
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+  .appearance [popover] {
+    color: var(--color-text);
+    background: var(--color-page);
+    border: 1px solid var(--color-rule);
+    margin: 0;
+    padding: min(0.65rem, 2svh) min(0.65rem, 3vw);
+    box-shadow: 0 14px 54px #0001;
+    inset: 4.5rem var(--edge) auto auto;
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto;
-    transition-duration: 0s;
-    animation-duration: 0s;
-  }
+    @supports (position-area: bottom) {
+      position-anchor: --appearance;
+      position-area: bottom span-left;
+      inset: auto;
+      justify-self: end;
+      max-block-size: 100%;
+    }
 
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
+    legend {
+      padding: min(0.625rem, 2svh) 0.875rem;
+      font-size: 0.8125rem;
+      color: var(--color-muted);
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-block-size: clamp(44px, 14svh, 2.75rem);
+      padding-inline: 0.875rem;
+      font-size: 0.9375rem;
+      cursor: pointer;
+    }
+
+    label:is(:hover, :focus-within) {
+      background: var(--color-surface);
+    }
+
+    input {
+      margin-inline: auto 0;
+      cursor: pointer;
+    }
   }
 }
 
 @layer utilities {
   @media print {
-    :root,
-    :root[data-theme="dark"] {
-      color-scheme: light;
-
-      --color-page: oklch(100% 0 0deg);
-      --color-surface: oklch(100% 0 0deg);
-      --color-text: oklch(20% 0 0deg);
-      --color-muted: oklch(40% 0 0deg);
-      --color-rule: oklch(75% 0 0deg);
-      --color-accent: oklch(30% 0 0deg);
-    }
-
-    html {
-      overflow: visible;
-      scrollbar-gutter: auto;
-    }
-
-    .author-rail,
-    .page-top,
-    .site-footer,
-    .back-link,
-    .toc,
-    .related-section,
-    .expressive-code .copy,
-    .search-dialog,
-    .about-mark,
-    .spatial-figure {
-      display: none;
-    }
-
-    .site-shell,
-    .reading-layout {
+    body {
       display: block;
-      padding: 0;
+    }
+
+    .page-width {
+      inline-size: 100%;
+    }
+
+    .appearance,
+    .masthead,
+    .colophon,
+    .skip,
+    .cover,
+    .contents,
+    .afterword .action,
+    .story ~ aside,
+    dialog {
+      display: none;
     }
 
     h1,
@@ -275,39 +252,9 @@
       break-after: avoid;
     }
 
-    .article-heading h1 {
-      max-inline-size: none;
-      font-size: 28pt;
-    }
-
-    .prose {
-      max-inline-size: none;
-      font-size: 11pt;
-    }
-
-    .expressive-code .code,
-    .expressive-code .code span {
-      color: var(--color-text);
-    }
-
-    .prose pre {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .prose .diagram,
-    .math-display {
-      overflow: visible;
-    }
-
-    .diagram > svg {
-      max-inline-size: 100%;
-      min-inline-size: 0;
-    }
-
     figure,
-    .note,
-    .math-display {
+    table,
+    pre {
       break-inside: avoid;
     }
   }

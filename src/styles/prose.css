@@ -1,201 +1,323 @@
 @layer base {
-  .prose {
-    max-inline-size: 68ch;
-    min-inline-size: 0;
-    font-size: 1.0625rem;
-    line-height: 1.8;
-    overflow-wrap: anywhere;
-  }
+  @scope (.prose) to (.expressive-code) {
+    :scope {
+      min-inline-size: 0;
+      max-inline-size: var(--measure);
+      font: 1.25rem/1.7 var(--reading);
+      overflow-wrap: anywhere;
+      hanging-punctuation: first;
+    }
 
-  .prose:lang(zh-Hans) {
-    max-inline-size: 38em;
-    line-height: 1.95;
-  }
+    :scope:lang(zh-Hans) {
+      font-size: 1.125rem;
+      line-height: 1.92;
+      text-autospace: normal;
+      line-break: strict;
+    }
 
-  .prose > :first-child {
-    margin-block-start: 0;
-  }
+    /* WebKit otherwise hangs opening parentheses over the preceding variable. */
+    math {
+      hanging-punctuation: none;
+    }
 
-  .prose :is(p, ul, ol, blockquote, figure) {
-    margin-block: 1.5rem;
-  }
+    :scope > :first-child {
+      margin-block-start: 0;
+    }
 
-  .prose h2 {
-    font-size: 1.6rem;
-    margin-block: 3.3rem 1.3rem;
-    letter-spacing: -0.03em;
-  }
+    :scope > :last-child {
+      margin-block-end: 0;
+    }
 
-  .prose h3 {
-    font-size: 1.2rem;
-    margin-block: 2.4rem 1rem;
-  }
+    :where(p, ul, ol, blockquote, figure, details, pre, table, hr) {
+      margin-block: 1.25em;
+    }
 
-  .prose a {
-    text-decoration: underline;
-    text-decoration-color: var(--color-rule);
-    transition: color 180ms;
-  }
+    :where(h2, h3, h4, h5, h6) {
+      margin-block: 2.1em 0.65em;
+      scroll-margin-block-start: 1rem;
+    }
 
-  .prose a:hover {
-    color: var(--color-accent);
-  }
+    h2 {
+      font-size: clamp(1.6rem, 1.3rem + 0.72vw, 2.1rem);
+    }
 
-  .prose strong {
-    font-weight: 600;
-  }
+    h3 {
+      font-size: 1.35rem;
+    }
 
-  .prose li {
-    padding-inline-start: 0.4rem;
-    margin-block: 0.6rem;
-  }
+    h4 {
+      font-size: 1.175rem;
+    }
 
-  .prose blockquote {
-    padding-inline-start: 1.5rem;
-    border-inline-start: 2px solid var(--color-accent);
-    color: var(--color-muted);
-  }
+    :where(h2, h3, h4) + p {
+      margin-block-start: 0;
+    }
 
-  .prose :not(pre) > code {
-    font: 0.85em var(--font-mono);
-    background: var(--color-surface);
-    border: 1px solid var(--color-rule);
-    padding: 0.15em 0.35em;
-    border-radius: 3px;
-  }
+    strong {
+      font-weight: 650;
+    }
 
-  .prose > pre {
-    overflow-x: auto;
-    max-inline-size: 100%;
-    padding: 1.5rem;
-    border: 1px solid var(--color-rule);
-    border-radius: 3px;
-    background: var(--color-surface);
-    font: 0.78rem/1.8 var(--font-mono);
-    tab-size: 2;
-  }
+    a {
+      text-decoration: underline;
+      text-decoration-color: var(--color-accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.17em;
+    }
 
-  .prose > pre code {
-    font: inherit;
+    :is(ol, ul) {
+      padding-inline-start: 1.4em;
+    }
+
+    li {
+      padding-inline-start: 0.2em;
+      margin-block: 0.5em;
+    }
+
+    blockquote {
+      border-inline-start: 3px solid var(--vermilion);
+      padding-inline-start: clamp(1rem, 4vw, 2rem);
+      font-size: 1.15em;
+      line-height: 1.6;
+    }
+
+    hr {
+      border: 0;
+      border-block-start: 1px solid var(--color-rule);
+    }
+
+    pre,
+    code,
+    kbd,
+    samp {
+      font-family: var(--font-mono);
+      font-variant-ligatures: none;
+      text-autospace: no-autospace;
+    }
+
+    :not(pre) > code {
+      background: var(--color-surface);
+      padding: 0.08em 0.25em;
+      font-size: 0.84em;
+    }
+
+    :scope > pre,
+    table,
+    .diagram,
+    .math-display {
+      max-inline-size: 100%;
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+    }
+
+    :scope > pre {
+      background: var(--color-surface);
+      font-size: 0.875rem;
+      padding: 1rem;
+    }
+
+    details {
+      border-block: 1px solid var(--color-rule);
+      padding-block: 0.5rem;
+    }
+
+    summary {
+      padding-block: 0.5rem;
+      font: 530 1rem/1.55 var(--font-display);
+    }
+
+    summary::marker {
+      color: var(--color-accent);
+    }
+
+    :is(h2, h3, li, mtr):target {
+      color: var(--color-accent);
+    }
+
+    [data-footnote-backref] {
+      padding: 0.25em;
+    }
+
+    table {
+      display: block;
+      border-collapse: collapse;
+      font: 0.9375rem/1.65 var(--font-display);
+      margin-block: 2rem;
+      overflow-wrap: normal;
+    }
+
+    th,
+    td {
+      text-align: start;
+      vertical-align: baseline;
+      padding: 0.85rem 1rem;
+      border-block-end: 1px solid var(--color-rule);
+      min-inline-size: 7.5rem;
+    }
+
+    th {
+      border-block-end-color: var(--color-text);
+      font-weight: 590;
+    }
+
+    th:first-child,
+    td:first-child {
+      padding-inline-start: 0;
+    }
+
+    figure {
+      margin-block: 1.8em;
+    }
+
+    figcaption,
+    .footnotes {
+      font: 0.9375rem/1.65 var(--font-display);
+      color: var(--color-muted);
+    }
+
+    figcaption {
+      margin-block-start: 0.85rem;
+    }
+
+    figcaption p {
+      margin: 0;
+    }
+
+    figure img {
+      inline-size: 100%;
+    }
+
+    .footnotes {
+      border-block-start: 1px solid var(--color-rule);
+      margin-block-start: 3rem;
+
+      :is(h2, h3) {
+        font-size: 1rem;
+        margin-block-start: 1.5rem;
+      }
+    }
+
+    .math-display {
+      margin-block: 1.35em;
+      padding-block: 0.625rem;
+      overflow-wrap: normal;
+
+      .tml-eqn {
+        padding-inline-start: 0.75em;
+      }
+    }
+
+    .diagram {
+      line-height: 1.2;
+      text-autospace: no-autospace;
+      padding-block: 1.2rem;
+      border-block: 1px solid var(--color-rule);
+
+      figcaption {
+        text-wrap: balance;
+        text-align: center;
+      }
+
+      svg {
+        margin-inline: auto;
+        max-inline-size: 100%;
+        block-size: auto;
+        font-family: var(--font-display);
+      }
+    }
   }
 
   .prose .expressive-code {
-    margin-block: 2rem;
+    margin-block: 1.7em;
+
+    /* Leave the first line of code clear, including when the button is focused. */
+    .frame:is(.has-title, .is-terminal) {
+      .header {
+        padding-inline-end: 3.5rem;
+      }
+
+      .copy {
+        align-items: center;
+        inset-block-start: 0.25rem;
+        z-index: 1;
+      }
+
+      .copy button {
+        width: 2.75rem;
+        height: 2.75rem;
+        background: transparent;
+        outline-offset: 1px;
+
+        &::after {
+          margin: 0.75rem;
+        }
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .feedback {
+        transition: none;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .copy button::after {
+        background-color: ButtonText;
+      }
+    }
   }
 
-  .prose details {
-    border-block: 1px solid var(--color-rule);
-    padding-block: 0.5rem;
-    margin-block: 2rem;
-  }
+  @container page (width < 40rem) {
+    .prose {
+      font-size: 1.1875rem;
+    }
 
-  .prose summary {
-    cursor: pointer;
-    font-weight: 500;
-    padding-block: 0.5rem;
-  }
+    .prose :is(th, td) {
+      font-size: 0.875rem;
+      line-height: 1.5;
+      min-inline-size: 5rem;
+      padding: 0.75rem 0.35rem;
+      hyphens: auto;
+    }
 
-  .prose table {
-    display: block;
-    overflow-x: auto;
-    max-inline-size: 100%;
-    border-collapse: collapse;
-    margin-block: 2rem;
-    font-size: 0.85rem;
-  }
-
-  .prose th,
-  .prose td {
-    text-align: start;
-    padding: 0.8rem 1.1rem;
-    border-block-end: 1px solid var(--color-rule);
-    min-inline-size: 7rem;
-  }
-
-  .prose th {
-    font-weight: 550;
-  }
-
-  .prose hr {
-    border: 0;
-    border-block-start: 1px solid var(--color-rule);
-    margin-block: 3rem;
-  }
-
-  .prose figcaption {
-    color: var(--color-muted);
-    font-size: 0.85rem;
-    margin-block-start: 0.8rem;
-  }
-
-  .prose figcaption p {
-    margin: 0;
-  }
-
-  .prose figure img {
-    inline-size: 100%;
-    border: 1px solid var(--color-rule);
-  }
-
-  .math-display {
-    max-inline-size: 100%;
-    overflow-x: auto;
-    padding-block: 0.75rem;
-    margin-block: 1.5rem;
-  }
-
-  .prose .footnotes {
-    font-size: 0.85rem;
-    border-block-start: 1px solid var(--color-rule);
-    margin-block-start: 3rem;
-    padding-block-start: 1rem;
-  }
-
-  .prose .footnotes h2 {
-    font-size: 1rem;
-  }
-
-  @media (width < 36rem) {
-    .prose > pre {
-      padding-inline: 1rem;
+    .prose:lang(zh-Hans) {
+      font-size: 1.0625rem;
     }
   }
 }
 
-@layer components {
-  .license {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-    margin-block: 2rem;
-    color: var(--color-muted);
-    font-size: 0.75rem;
-  }
+@layer utilities {
+  @media print {
+    .prose details::details-content {
+      content-visibility: visible;
+    }
 
-  .license a {
-    text-decoration: underline;
-  }
+    .prose summary {
+      list-style: none;
+      break-after: avoid;
+    }
 
-  .diagram-renderer {
-    position: fixed;
-    inset: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
+    .prose details,
+    .prose .math-display {
+      break-inside: avoid;
+    }
 
-  .prose .diagram {
-    overflow-x: auto;
-    padding: 1.5rem 1rem;
-    margin-block: 2rem;
-    border-block: 1px solid var(--color-rule);
-    line-height: 1.5;
-    text-align: center;
-  }
+    .prose pre,
+    .prose .expressive-code .code {
+      white-space: pre-wrap;
+      overflow: visible;
+    }
 
-  .diagram > svg {
-    display: block;
-    min-inline-size: min(28rem, 100%);
-    margin-inline: auto;
-    block-size: auto;
+    .prose table {
+      display: table;
+    }
+
+    .expressive-code pre,
+    .expressive-code pre * {
+      color: var(--color-text);
+    }
+
+    .expressive-code .copy {
+      display: none;
+    }
   }
 }

@@ -1,0 +1,75 @@
+---
+import { Monitor, Moon, Sun } from "@lucide/astro";
+import type { Locale } from "../i18n/locales";
+import { messages } from "../i18n/messages";
+
+interface Props {
+  locale: Locale;
+}
+const t = messages[Astro.props.locale];
+const modes = [
+  ["system", Monitor],
+  ["light", Sun],
+  ["dark", Moon],
+] as const;
+---
+
+<div class="appearance" hidden>
+  <button type="button" popovertarget="site:appearance" aria-label={t.theme} title={t.theme}>
+    {modes.map(([value, Icon]) => (
+      <Icon size={19} class={value} />
+    ))}
+  </button>
+  <div id="site:appearance" popover>
+    <fieldset>
+      <legend>{t.theme}</legend>
+      {modes.map(([value, Icon]) => (
+        <label>
+          <Icon size={18} />
+          {t[value]}
+          <input name="theme" type="radio" value={value} />
+        </label>
+      ))}
+    </fieldset>
+  </div>
+</div>
+<script>
+  const root = document.documentElement;
+  const menu = document.querySelector<HTMLElement>(".appearance")!;
+  const options = menu.querySelectorAll("input");
+
+  function sync() {
+    for (const option of options) {
+      option.checked = option.value === (root.dataset["theme"] ?? "system");
+    }
+  }
+
+  function setTheme(theme: string) {
+    const apply = () => {
+      if (theme === "system") delete root.dataset["theme"];
+      else root.dataset["theme"] = theme;
+    };
+    if (
+      document.startViewTransition &&
+      matchMedia("(prefers-reduced-motion: no-preference)").matches
+    ) {
+      const transition = document.startViewTransition({ update: apply, types: ["theme"] });
+      // A second arrow key can supersede the first selection before it paints.
+      transition.ready.catch((error: unknown) => {
+        if (!(error instanceof DOMException && error.name === "AbortError")) throw error;
+      });
+    } else apply();
+
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      // Keep the selection on this page.
+    }
+  }
+
+  for (const option of options) option.addEventListener("change", () => setTheme(option.value));
+  window.addEventListener("pageshow", sync);
+  window.addEventListener("storage", sync);
+  sync();
+  menu.hidden = false;
+</script>

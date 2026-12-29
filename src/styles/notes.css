@@ -1,42 +1,45 @@
 @layer components {
-  .notes-list {
-    border-block-start: 1px solid var(--color-rule);
+  .notes {
+    border-block-start: 1px solid;
   }
 
   .note {
     display: grid;
-    grid-template-columns: 8.6rem minmax(0, 1fr);
-    padding-block: 3rem;
+    grid-template-columns: 21% minmax(0, var(--measure));
+    gap: 1.5rem;
+    align-items: baseline;
+    padding-block: clamp(2.25rem, 4.6vw, 4.5rem);
     border-block-end: 1px solid var(--color-rule);
-    gap: 1rem;
-  }
 
-  .note-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    color: var(--color-muted);
-    font-size: 0.75rem;
-  }
+    .caption a {
+      color: var(--color-accent);
+      padding-block: 0.25rem;
+    }
 
-  .note .prose h2 {
-    margin-block-start: 0;
-  }
+    .caption a:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.18em;
+    }
 
-  @media (width < 54rem) {
-    .note {
-      grid-template-columns: 6.5rem minmax(0, 1fr);
+    h2 {
+      font-size: clamp(1.75rem, 1.25rem + 1.3vw, 2.5rem);
+      margin-block-end: 1rem;
+      scroll-margin-block-start: 4rem;
+    }
+
+    h2:target {
+      color: var(--color-accent);
     }
   }
 
-  @media (width < 36rem) {
+  .notes + .license {
+    margin-block-start: 1.5rem;
+  }
+
+  @container page (width < 53rem) {
     .note {
       grid-template-columns: 1fr;
-    }
-
-    .note-meta {
-      flex-direction: row;
-      justify-content: space-between;
+      gap: 1rem;
     }
   }
 }

@@ -1,0 +1,17 @@
+---
+import { ArrowUpRight } from "@lucide/astro";
+import { editions, localeInfo } from "../i18n/locales";
+---
+
+<nav aria-label="Language / 语言">
+  {editions().map(({ locale, url }) => (
+    <a
+      class="edition-link"
+      href={url}
+      lang={localeInfo[locale].tag}
+      hreflang={localeInfo[locale].tag}
+    >
+      {localeInfo[locale].label} <ArrowUpRight />
+    </a>
+  ))}
+</nav>

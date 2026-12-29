@@ -1,11 +1,8 @@
 ---
-translationKey: small-functions
-locale: en
 title: "Knowing when to stop"
 description: "A function can finish while the work it started is still running."
 slug: small-functions
 publishedAt: "2026-09-02"
-license: CC-BY-NC-SA-4.0
 sample: true
 tags: [engineering]
 ---
@@ -16,7 +13,7 @@ Small functions are easier to follow when their effects have an ending, too.
 
 ## Keep decisions in plain data
 
-An archive contains entries in two languages. Choosing an edition is a simple data operation: take the entries and a language, then return the matches.
+An archive contains entries in two languages. To show one edition, take the entries and a language, then return the matches.
 
 ```ts title="publications.ts"
 type Entry = {
@@ -50,4 +47,4 @@ Timers, observers, and animations have different ways to stop. Each can still re
 
 A few cleanup functions may fit comfortably in an array. A more elaborate lifecycle system can wait until there is a problem the array cannot express clearly.
 
-For now, the useful question is small: when this part of the page goes away, what is left running?
+When this part of the page goes away, what is left running?

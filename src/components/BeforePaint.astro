@@ -1,0 +1,52 @@
+<!-- Classic scripts run before the first paint and the incoming view-transition snapshot. -->
+<style is:inline>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+</style>
+<script is:inline>
+  function restoreTheme() {
+    try {
+      const theme = localStorage.getItem("theme");
+      if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      else delete document.documentElement.dataset.theme;
+    } catch {
+      // Leave this page's current appearance alone if storage is blocked.
+    }
+  }
+  restoreTheme();
+  addEventListener("pageshow", (event) => {
+    if (event.persisted) restoreTheme();
+  });
+  addEventListener("storage", restoreTheme);
+
+  function pairElements(transition, url) {
+    if (!transition) return;
+    if (scrollY === 0) transition.types.add("at-top");
+    if (!url) return;
+    const path = new URL(url).pathname;
+    if (!path.startsWith(`/${document.documentElement.lang.toLowerCase()}/`)) return;
+    const link = document.querySelector(`a[href="${CSS.escape(path)}"] [data-story]`);
+    for (const title of [link, document.querySelector(".header-title [data-story]")]) {
+      if (!title) continue;
+      const { top, bottom } = title.getBoundingClientRect();
+      if (bottom <= 0 || top >= innerHeight) continue;
+      title.style.viewTransitionName = `story-${title.dataset.story}`;
+      transition.types.add("story");
+      transition.finished.then(() => title.style.removeProperty("view-transition-name"));
+      break;
+    }
+  }
+  addEventListener("pageswap", (event) => {
+    // Firefox rejects ready when the outgoing document becomes hidden.
+    event.viewTransition?.ready.catch((error) => {
+      if (!document.hidden || error.name !== "InvalidStateError") throw error;
+    });
+    pairElements(event.viewTransition, event.activation?.entry.url);
+  });
+  addEventListener("pagereveal", (event) =>
+    pairElements(event.viewTransition, globalThis.navigation?.activation?.from?.url),
+  );
+</script>

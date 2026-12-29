@@ -1,6 +1,7 @@
 ---
 import { copy } from "./copy";
 import "./easing.css";
+
 interface Props {
   locale?: keyof typeof copy;
 }
@@ -8,52 +9,43 @@ const { locale = "en" } = Astro.props;
 const t = copy[locale];
 ---
 
-<easing-experiment class="experiment">
-  <label>
-    {t.timeProgress}
-    <input type="range" min="0" max="100" value="50" disabled />
-  </label>
-  <p class="experiment-result">
-    <span>{t.easingValue}</span>{" "}
-    <output aria-label={t.easingValue} aria-live="off">
-      0.875
-    </output>
-  </p>
-  <div class="experiment-comparison" aria-hidden="true">
-    <span>{t.linear}</span>
-    <div class="experiment-track">
-      <div class="experiment-position" data-linear>
-        <span class="experiment-marker"></span>
+<figure>
+  <div class="easing-experiment" data-pagefind-ignore>
+    <div class="comparison" aria-hidden="true">
+      <svg viewBox="0 0 180 120" class="curves" fill="none" stroke="currentColor" stroke-width="2">
+        <path class="axes" d="M0 0V120H180M0 60H180M90 0V120" />
+        <path d="M0 120L180 0" />
+        <path class="ease-out" d="M0 120C60 0 120 0 180 0" />
+        <rect class="cursor" width="1" height="120" stroke="none" />
+        <circle r="5" />
+        <circle class="ease-out" r="5" />
+      </svg>
+      <span>{t.linear}</span>
+      <div class="track">
+        <span></span>
+      </div>
+      <span>{t.easeOut}</span>
+      <div class="track">
+        <span class="ease-out"></span>
       </div>
     </div>
-    <span>{t.easeOut}</span>
-    <div class="experiment-track">
-      <div class="experiment-position" data-eased>
-        <span class="experiment-marker"></span>
-      </div>
-    </div>
+    <form class="experiment-controls" aria-label={t.controls} hidden>
+      <label>
+        {t.time}
+        <span data-time aria-hidden="true">
+          50%
+        </span>
+        <input type="range" min="0" max="100" value="50" />
+      </label>
+      <span>
+        <span data-label>{t.distance}</span>
+        <span data-distance>87.5%</span>
+      </span>
+      <button type="button" hidden>
+        {t.play}
+      </button>
+    </form>
   </div>
-  <button type="button" class="experiment-play" hidden>
-    {t.playMotion}
-  </button>
-  <p>{t.easingDescription}</p>
-  <noscript>{t.easingStatic}</noscript>
-</easing-experiment>
-
-<script>
-  import { mountEasingExperiment } from "./motion";
-
-  class EasingExperiment extends HTMLElement {
-    #dispose?: () => void;
-
-    connectedCallback() {
-      this.#dispose = mountEasingExperiment(this);
-    }
-
-    disconnectedCallback() {
-      this.#dispose?.();
-    }
-  }
-
-  customElements.define("easing-experiment", EasingExperiment);
-</script>
+  <figcaption>{t.caption}</figcaption>
+</figure>
+<script src="./motion.ts"></script>
